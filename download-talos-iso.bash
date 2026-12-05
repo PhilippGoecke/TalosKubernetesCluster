@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-TALOS_VERSION="${TALOS_VERSION:-v1.14.4}"
+TALOS_VERSION="${TALOS_VERSION:-v1.14.7}"
 TALOS_SCHEMATIC_ID="${TALOS_SCHEMATIC_ID:-}"
 STATE_DIRECTORY="${STATE_DIRECTORY:-${PWD}/downloads}"
 
