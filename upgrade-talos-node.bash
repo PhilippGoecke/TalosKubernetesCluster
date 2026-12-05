@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Upgrade a Talos node to a given (newer) Talos version.
 # Usage: ./upgrade-talos-node.bash <node-ip> <target-version> [--preserve] [--stage]
-# Example: ./upgrade-talos-node.bash 10.0.0.11 v1.14.7
+# Example: TALOSCONFIG=./config/talosconfig bash upgrade-talos-node.bash 192.168.177.230 v1.14.7
 
 set -euo pipefail
 
@@ -30,6 +30,7 @@ if [[ -z "$NODE" || -z "$TARGET" ]]; then
 fi
 
 command -v talosctl >/dev/null || { echo "talosctl not found" >&2; exit 1; }
+command -v kubectl >/dev/null || { echo "kubectl not found" >&2; exit 1; }
 
 [[ "$TARGET" == v* ]] || TARGET="v${TARGET}"
 
@@ -69,7 +70,15 @@ else
   IMAGE="ghcr.io/siderolabs/installer:${TARGET}"
 fi
 
+# Mark the node unschedulable before upgrading it.
+echo "Cordoning node: $NODE"
+kubectl cordon "$NODE"
+# Evict the node's workloads before upgrading it.
+echo "Draining node: $NODE"
+kubectl drain "$NODE" --ignore-daemonsets
+
 echo "Upgrading using image: $IMAGE"
+
 talosctl -n "$NODE" -e "$NODE" upgrade --image "$IMAGE" --wait ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
 
 echo "Waiting for node health..."
@@ -82,3 +91,5 @@ if [[ "$NEW" != "$TARGET" ]]; then
   echo "Warning: version does not match target (may be staged)." >&2
   exit 1
 fi
+
+echo "Upgrade completed successfully."
