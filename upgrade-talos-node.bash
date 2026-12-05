@@ -71,11 +71,19 @@ else
 fi
 
 # Mark the node unschedulable before upgrading it.
+NODE_NAME=$(kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{range .status.addresses[?(@.type=="InternalIP")]}{.address}{"\n"}{end}{end}' \
+  | awk -v ip="$NODE" '$2 == ip {print $1; exit}')
+if [[ -z "$NODE_NAME" ]]; then
+  echo "Unable to find a Kubernetes node name for IP $NODE" >&2
+  exit 1
+fi
+
+# Mark the node unschedulable before upgrading it.
 echo "Cordoning node: $NODE"
-kubectl cordon "$NODE"
+kubectl cordon "$NODE_NAME"
 # Evict the node's workloads before upgrading it.
 echo "Draining node: $NODE"
-kubectl drain "$NODE" --ignore-daemonsets
+kubectl drain "$NODE_NAME" --ignore-daemonsets
 
 echo "Upgrading using image: $IMAGE"
 
@@ -95,5 +103,5 @@ fi
 echo "Upgrade completed successfully."
 
 # Uncordon the node after upgrade
-echo "Uncordoning node: $NODE"
-kubectl uncordon "$NODE"
+echo "Uncordoning node: $NODE_NAME"
+kubectl uncordon "$NODE_NAME"
