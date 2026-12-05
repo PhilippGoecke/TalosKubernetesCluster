@@ -62,7 +62,7 @@ fi
 
 # Reuse the installer image repo from the machine config (keeps factory images)
 CURRENT_IMAGE=$(talosctl -n "$NODE" -e "$NODE" get machineconfig -o yaml 2>/dev/null \
-  | awk '/^ *image: /{print $2; exit}' || true)
+  | awk '/^ *image: .*installer/{print $2; exit}' || true)
 
 if [[ -n "$CURRENT_IMAGE" ]]; then
   IMAGE="${CURRENT_IMAGE%:*}:${TARGET}"
@@ -93,3 +93,7 @@ if [[ "$NEW" != "$TARGET" ]]; then
 fi
 
 echo "Upgrade completed successfully."
+
+# Uncordon the node after upgrade
+echo "Uncordoning node: $NODE"
+kubectl uncordon "$NODE"
