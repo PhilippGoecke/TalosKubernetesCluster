@@ -239,6 +239,7 @@ EOF
 log "✅ Namespace local-path-storage is configured."
 log "📥 Applying the upstream local-path-provisioner ${LOCAL_PATH_VERSION} release manifest..."
 kubectl apply -f "https://raw.githubusercontent.com/rancher/local-path-provisioner/${LOCAL_PATH_VERSION}/deploy/local-path-storage.yaml"
+kubectl label namespace local-path-storage pod-security.kubernetes.io/enforce=privileged --overwrite
 log "✅ Provisioner manifest applied."
 log "🔒 Updating the provisioner container security settings (no privilege escalation, dropped capabilities, and RuntimeDefault seccomp; runs as root as the image requires)..."
 kubectl -n local-path-storage patch deployment local-path-provisioner --type=strategic --patch '{"spec":{"template":{"spec":{"containers":[{"name":"local-path-provisioner","securityContext":{"allowPrivilegeEscalation":false,"runAsNonRoot":false,"runAsUser":0,"capabilities":{"drop":["ALL"]},"seccompProfile":{"type":"RuntimeDefault"}}}]}}}}'
