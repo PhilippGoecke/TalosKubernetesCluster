@@ -83,7 +83,7 @@ echo "Cordoning node: $NODE"
 kubectl cordon "$NODE_NAME"
 # Evict the node's workloads before upgrading it.
 echo "Draining node: $NODE"
-kubectl drain "$NODE_NAME" --ignore-daemonsets
+kubectl drain "$NODE_NAME" --ignore-daemonsets --delete-emptydir-data
 
 echo "Upgrading using image: $IMAGE"
 
