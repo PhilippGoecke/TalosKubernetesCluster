@@ -9,7 +9,7 @@ umask 077
 # CONFIGURATION & VARIABLES
 # ==========================================
 CLUSTER_NAME="${CLUSTER_NAME:-production-cluster}"
-TALOS_VERSION="${TALOS_VERSION:-v1.14.1}" # Replace with your preferred Talos version
+TALOS_VERSION="${TALOS_VERSION:-v1.14.7}" # Replace with your preferred Talos version
 KUBERNETES_VERSION="${KUBERNETES_VERSION:-v1.36.1}" # Replace with your preferred Kubernetes version
 CONTROL_PLANE_VIP="${CONTROL_PLANE_VIP:-192.168.168.175}" # Unused address on the control-plane subnet
 CONTROL_PLANE_INTERFACE="${CONTROL_PLANE_INTERFACE:-eth0}" # Interface carrying the VIP on every control-plane node
