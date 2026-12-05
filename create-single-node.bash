@@ -123,7 +123,7 @@ log "📦 Pinning the installation image to Talos ${TALOS_VERSION} (including ex
 log "🌐 Disabling the built-in CNI; Cilium will provide cluster networking."
 talosctl apply-config --insecure --nodes "${NODE_IP}" \
     --file "${CONFIG_DIR}/controlplane.yaml" \
-    --config-patch "{\"machine\":{\"install\":{\"image\":\"ghcr.io/siderolabs/installer:${TALOS_VERSION}\"}},\"cluster\":{\"allowSchedulingOnControlPlanes\":true,\"network\":{\"cni\":{\"name\":\"none\"}},\"proxy\":{\"disabled\":false}}}" \
+    --config-patch "{\"machine\":{\"install\":{\"image\":\"ghcr.io/siderolabs/installer:${TALOS_VERSION}\"},\"kubelet\":{\"extraMounts\":[{\"destination\":\"/var/local-path-provisioner\",\"type\":\"bind\",\"source\":\"/var/local-path-provisioner\",\"options\":[\"bind\",\"rshared\",\"rw\"]}]}},\"cluster\":{\"allowSchedulingOnControlPlanes\":true,\"network\":{\"cni\":{\"name\":\"none\"}},\"proxy\":{\"disabled\":false}}}" \
     --mode=auto
 
 log "Waiting for the single-node Talos API to become reachable"
