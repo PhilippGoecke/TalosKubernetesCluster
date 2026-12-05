@@ -273,6 +273,8 @@ printf 'export KUBECONFIG=%s/kubeconfig\n' "${CONFIG_DIR}" > "${CLUSTER_NAME}.so
 log " kubectl get nodes -o wide"
 log "💡 To view logs from this node, run:"
 log " talosctl logs --talosconfig ${CONFIG_DIR}/talosconfig --nodes ${FIRST_CP_IP} --since=30m kubelet"
+log "💡 To ping this node, run:"
+log " talosctl ping --talosconfig ${CONFIG_DIR}/talosconfig --nodes ${NODE_IP}"
 log "💡 To clean up the cluster, you can run:"
 log " talosctl reset --talosconfig ${CONFIG_DIR}/talosconfig --nodes ${FIRST_CP_IP}"
 log " talosctl cluster destroy --talosconfig ${CONFIG_DIR}/talosconfig"
