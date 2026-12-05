@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Upgrade a Talos node to a given (newer) Talos version.
+# Usage: ./upgrade-talos-node.bash <node-ip> <target-version> [--preserve] [--stage]
+# Example: ./upgrade-talos-node.bash 10.0.0.11 v1.14.7
+
+set -euo pipefail
+
+NODE="${1:-}"
+TARGET="${2:-}"
+shift 2 || true
+
+TALOSCONFIG="${TALOSCONFIG:-$HOME/.talos/config}"
+if [[ ! -f "$TALOSCONFIG" ]]; then
+  echo "Talos config not found: $TALOSCONFIG" >&2
+  exit 1
+fi
+
+EXTRA_ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --preserve) EXTRA_ARGS+=("--preserve") ;;
+    --stage)    EXTRA_ARGS+=("--stage") ;;
+    *) echo "Unknown option: $arg" >&2; exit 1 ;;
+  esac
+done
+
+if [[ -z "$NODE" || -z "$TARGET" ]]; then
+  echo "Usage: $0 <node-ip> <target-version> [--preserve] [--stage]" >&2
+  exit 1
+fi
+
+command -v talosctl >/dev/null || { echo "talosctl not found" >&2; exit 1; }
+
+[[ "$TARGET" == v* ]] || TARGET="v${TARGET}"
+
+get_version() {
+  talosctl -n "$NODE" -e "$NODE" version 2>/dev/null \
+    | awk '/Server:/{s=1} s && /Tag:/{print $2; exit}'
+}
+
+CURRENT=$(get_version)
+
+if [[ -z "$CURRENT" ]]; then
+  echo "Unable to determine current version of $NODE" >&2
+  exit 1
+fi
+
+echo "Node: $NODE | Current: $CURRENT | Target: $TARGET"
+
+if [[ "$CURRENT" == "$TARGET" ]]; then
+  echo "Node already at target version."
+  exit 0
+fi
+
+# Ensure target is newer
+HIGHEST=$(printf '%s\n%s\n' "$CURRENT" "$TARGET" | sort -V | tail -n1)
+if [[ "$HIGHEST" != "$TARGET" ]]; then
+  echo "Target $TARGET is not newer than current $CURRENT" >&2
+  exit 1
+fi
+
+# Reuse the installer image repo from the machine config (keeps factory images)
+CURRENT_IMAGE=$(talosctl -n "$NODE" -e "$NODE" get machineconfig -o yaml 2>/dev/null \
+  | awk '/^ *image: /{print $2; exit}' || true)
+
+if [[ -n "$CURRENT_IMAGE" ]]; then
+  IMAGE="${CURRENT_IMAGE%:*}:${TARGET}"
+else
+  IMAGE="ghcr.io/siderolabs/installer:${TARGET}"
+fi
+
+echo "Upgrading using image: $IMAGE"
+talosctl -n "$NODE" -e "$NODE" upgrade --image "$IMAGE" --wait ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}
+
+echo "Waiting for node health..."
+talosctl -n "$NODE" -e "$NODE" health --wait-timeout 10m || true
+
+NEW=$(get_version)
+echo "Node $NODE is now running: $NEW"
+
+if [[ "$NEW" != "$TARGET" ]]; then
+  echo "Warning: version does not match target (may be staged)." >&2
+  exit 1
+fi
