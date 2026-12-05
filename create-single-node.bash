@@ -243,9 +243,14 @@ log "✅ Provisioner manifest applied."
 log "🔒 Updating the provisioner container security settings (non-root, no privilege escalation, dropped capabilities, and RuntimeDefault seccomp)..."
 kubectl -n local-path-storage patch deployment local-path-provisioner --type=strategic --patch '{"spec":{"template":{"spec":{"containers":[{"name":"local-path-provisioner","securityContext":{"allowPrivilegeEscalation":false,"runAsNonRoot":true,"capabilities":{"drop":["ALL"]},"seccompProfile":{"type":"RuntimeDefault"}}}]}}}}'
 log "✅ Provisioner security settings updated."
-log "⭐ Marking the local-path StorageClass as the cluster default..."
+log "⭐ Configuring local-path as the sole default StorageClass..."
+while read -r storage_class; do
+    [[ -z "${storage_class}" || "${storage_class}" == "local-path" ]] && continue
+    kubectl patch storageclass "${storage_class}" --type=merge --patch '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'
+done < <(kubectl get storageclass -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.metadata.annotations.storageclass\.kubernetes\.io/is-default-class}{"\n"}{end}' | awk '$2 == "true" {print $1}')
 kubectl patch storageclass local-path --type=merge --patch '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}},"volumeBindingMode":"WaitForFirstConsumer"}'
-log "✅ local-path StorageClass marked as default."
+[[ "$(kubectl get storageclass local-path -o jsonpath='{.metadata.annotations.storageclass\.kubernetes\.io/is-default-class}')" == "true" ]] || fail "Failed to mark local-path as the default StorageClass."
+log "✅ local-path is the only default StorageClass."
 log "⏳ Waiting up to 300 seconds for the provisioner deployment rollout to complete..."
 kubectl -n local-path-storage rollout status deployment/local-path-provisioner --timeout=300s
 log "✅ Provisioner rollout completed successfully."
