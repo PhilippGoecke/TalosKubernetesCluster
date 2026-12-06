@@ -25,16 +25,10 @@ fi
 echo "🚀 Creating namespace '${NAMESPACE}'..."
 kubectl create namespace ${NAMESPACE} --dry-run=client -o yaml | kubectl apply -f -
 
-# 4. Add and Update Helm Repository
-echo "📦 Adding Immich Helm repository..."
-helm repo add immich ${CHART_REPO_URL}
-echo "🔄 Updating Helm repositories..."
-helm repo update
-
-# 5. Generate a secure random database password
+# 4. Generate a secure random database password
 DB_PASSWORD=$(openssl rand -base64 18)
 
-# 6. Install Immich using Helm with custom configurations
+# 5. Install Immich using Helm with custom configurations
 echo "⚡ Deploying Immich to Kubernetes via Helm..."
 helm upgrade --install ${RELEASE_NAME} ${CHART_NAME} \
   --namespace ${NAMESPACE} \
