@@ -25,10 +25,7 @@ fi
 echo "🚀 Creating namespace '${NAMESPACE}'..."
 kubectl create namespace ${NAMESPACE} --dry-run=client -o yaml | kubectl apply -f -
 
-# 4. Generate a secure random database password
-DB_PASSWORD=$(openssl rand -base64 18)
-
-# 5. Create the persistent volume claim required by the Immich chart
+# 4. Create the persistent volume claim required by the Immich chart
 PVC_NAME="immich-data"
 echo "💾 Creating persistent volume claim '${PVC_NAME}'..."
 cat <<EOF | kubectl apply -f -
@@ -45,20 +42,22 @@ spec:
       storage: 100Gi
 EOF
 
-# 6. Install Immich using Helm with custom configurations
+# 5. Install Immich using Helm with custom configurations
 echo "⚡ Deploying Immich to Kubernetes via Helm..."
 helm upgrade --install ${RELEASE_NAME} ${CHART_NAME} \
   --namespace ${NAMESPACE} \
   --set immich.persistence.library.existingClaim="${PVC_NAME}" \
-  --set database.host="${RELEASE_NAME}-database" \
-  --set database.password="${DB_PASSWORD}" \
+  --set env.DB_HOSTNAME=immich-postgresql-rw \
+  --set env.DB_USERNAME=immich \
+  --set env.DB_DATABASE_NAME=immich \
+  --set env.DB_PASSWORD.valueFrom.secretKeyRef.name=immich-postgres-user \
+  --set env.DB_PASSWORD.valueFrom.secretKeyRef.key=password \
   --set env.jwtSecret="$(openssl rand -base64 24)"
 
 echo "========================================================="
 echo "🎉 Immich deployment initiated successfully!"
 echo "========================================================="
 echo "📌 Namespace: ${NAMESPACE}"
-echo "🔑 Auto-generated DB Password: ${DB_PASSWORD}"
 echo "📈 Track deployment status using:"
 echo "   kubectl get pods -n ${NAMESPACE} -w"
 echo "========================================================="
