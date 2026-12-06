@@ -28,10 +28,28 @@ kubectl create namespace ${NAMESPACE} --dry-run=client -o yaml | kubectl apply -
 # 4. Generate a secure random database password
 DB_PASSWORD=$(openssl rand -base64 18)
 
-# 5. Install Immich using Helm with custom configurations
+# 5. Create the persistent volume claim required by the Immich chart
+PVC_NAME="immich-data"
+echo "💾 Creating persistent volume claim '${PVC_NAME}'..."
+cat <<EOF | kubectl apply -f -
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ${PVC_NAME}
+  namespace: ${NAMESPACE}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi
+EOF
+
+# 6. Install Immich using Helm with custom configurations
 echo "⚡ Deploying Immich to Kubernetes via Helm..."
 helm upgrade --install ${RELEASE_NAME} ${CHART_NAME} \
   --namespace ${NAMESPACE} \
+  --set immich.persistence.data.existingClaim="${PVC_NAME}" \
   --set database.password="${DB_PASSWORD}" \
   --set env.jwtSecret="$(openssl rand -base64 24)"
 
