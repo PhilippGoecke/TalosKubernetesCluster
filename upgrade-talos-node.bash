@@ -60,15 +60,16 @@ if [[ "$HIGHEST" != "$TARGET" ]]; then
   exit 1
 fi
 
-# Reuse the installer image repo from the machine config (keeps factory images)
+# Reuse the factory schematic ID from the configured metal-installer image.
 CURRENT_IMAGE=$(talosctl -n "$NODE" -e "$NODE" get machineconfig -o yaml 2>/dev/null \
-  | awk '/^ *image: .*installer/{print $2; exit}' || true)
-
-if [[ -n "$CURRENT_IMAGE" ]]; then
-  IMAGE="${CURRENT_IMAGE%:*}:${TARGET}"
+  | awk '/^ *image: .*metal-installer\//{print $2; exit}' || true)
+if [[ "$CURRENT_IMAGE" =~ /metal-installer/([^:]+): ]]; then
+  SCHEMATIC_ID="${BASH_REMATCH[1]}"
 else
-  IMAGE="ghcr.io/siderolabs/installer:${TARGET}"
+  echo "Unable to determine factory schematic ID from machine config installer image" >&2
+  exit 1
 fi
+IMAGE="factory.talos.dev/metal-installer/${SCHEMATIC_ID}:${TARGET}"
 
 # Mark the node unschedulable before upgrading it.
 NODE_NAME=$(kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{range .status.addresses[?(@.type=="InternalIP")]}{.address}{"\n"}{end}{end}' \
