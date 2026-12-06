@@ -49,8 +49,7 @@ EOF
 echo "⚡ Deploying Immich to Kubernetes via Helm..."
 helm upgrade --install ${RELEASE_NAME} ${CHART_NAME} \
   --namespace ${NAMESPACE} \
-  --set immich.persistence.data.existingClaim="${PVC_NAME}" \
-  -set immich.persistence.library.existingClaim="${PVC_NAME}" \
+  --set immich.persistence.library.existingClaim="${PVC_NAME}" \
   --set database.password="${DB_PASSWORD}" \
   --set env.jwtSecret="$(openssl rand -base64 24)"
 
