@@ -50,7 +50,7 @@ echo "⚡ Deploying Immich to Kubernetes via Helm..."
 helm upgrade --install ${RELEASE_NAME} ${CHART_NAME} \
   --namespace ${NAMESPACE} \
   --set immich.persistence.library.existingClaim="${PVC_NAME}" \
-  --set immich.env.DB_HOSTNAME="${RELEASE_NAME}-database" \
+  --set database.host="${RELEASE_NAME}-database" \
   --set database.password="${DB_PASSWORD}" \
   --set env.jwtSecret="$(openssl rand -base64 24)"
 
