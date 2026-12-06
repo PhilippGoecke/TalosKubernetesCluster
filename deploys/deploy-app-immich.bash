@@ -6,8 +6,8 @@ set -e
 # Configuration Variables
 NAMESPACE="immich"
 RELEASE_NAME="immich"
-CHART_REPO_URL="https://immich.app"
-CHART_NAME="immich/immich"
+CHART_NAME="oci://ghcr.io/immich-app/immich-charts/immich"
+VALUES_FILE="values.yaml"
 
 # 1. Check if kubectl is installed
 if ! command -v kubectl &> /dev/null; then
