@@ -101,6 +101,11 @@ spec:
           env:
             - name: OC_URL
               value: '${OPENCLOUD_URL}'
+            - name: IDM_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opencloud-admin
+                  key: password
             # HTTP is restricted to the cluster or localhost port-forward.
             # Terminate public TLS at the ingress controller.
             - name: PROXY_TLS
