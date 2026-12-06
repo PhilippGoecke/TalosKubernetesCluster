@@ -24,9 +24,15 @@ if ! command -v helm &> /dev/null; then
 fi
 
 # 3. Jitsi Helm Repository hinzufügen
+# https://github.com/jitsi-contrib/jitsi-helm
 echo "Füge Jitsi Helm Repository hinzu..."
-helm repo add jitsi-contrib https://github.io
+helm repo add jitsi https://jitsi-contrib.github.io/jitsi-helm/
 helm repo update
+# helm install myjitsi jitsi/jitsi-meet --set publicURL=https://meet.mydomain.com
+# helm install myjitsi oci://ghcr.io/jitsi-contrib/jitsi-meet --set publicURL=https://meet.mydomain.com
+# cosign verify ghcr.io/jitsi-contrib/jitsi-meet:<version> \
+#  --certificate-identity-regexp '^https://github.com/jitsi-contrib/jitsi-helm/' \
+#  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # 4. Namespace erstellen
 echo "Erstelle Namespace: ${NAMESPACE}..."
