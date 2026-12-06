@@ -84,7 +84,7 @@ EOF
 
 # 7. Deployment via Helm ausführen
 echo "Führe Helm Installation aus..."
-helm upgrade --install ${RELEASE_NAME} jitsi-contrib/jitsi-meet \
+helm upgrade --install ${RELEASE_NAME} jitsi/jitsi-meet \
   --namespace ${NAMESPACE} \
   -f jitsi-values.yaml
 
