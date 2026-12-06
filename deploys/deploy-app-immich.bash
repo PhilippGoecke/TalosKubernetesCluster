@@ -33,9 +33,7 @@ echo "⚡ Deploying Immich to Kubernetes via Helm..."
 helm upgrade --install ${RELEASE_NAME} ${CHART_NAME} \
   --namespace ${NAMESPACE} \
   --set database.password="${DB_PASSWORD}" \
-  --set env.jwtSecret="$(openssl rand -base64 24)" \
-  --set immich.persistence.library.enabled=true \
-  --set immich.persistence.library.size=100Gi
+  --set env.jwtSecret="$(openssl rand -base64 24)"
 
 echo "========================================================="
 echo "🎉 Immich deployment initiated successfully!"
