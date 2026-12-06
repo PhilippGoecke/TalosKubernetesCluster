@@ -66,8 +66,9 @@ CURRENT_IMAGE=$(talosctl -n "$NODE" -e "$NODE" get machineconfig -o yaml 2>/dev/
 if [[ "$CURRENT_IMAGE" =~ /metal-installer/([^:]+): ]]; then
   SCHEMATIC_ID="${BASH_REMATCH[1]}"
 else
-  echo "Unable to determine factory schematic ID from machine config installer image" >&2
-  exit 1
+  echo "Unable to determine factory schematic ID from machine config installer image; using the default schematic ID" >&2
+  # https://docs.siderolabs.com/talos/v1.14/learn-more/image-factory
+  SCHEMATIC_ID="376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba"
 fi
 IMAGE="factory.talos.dev/metal-installer/${SCHEMATIC_ID}:${TARGET}"
 
