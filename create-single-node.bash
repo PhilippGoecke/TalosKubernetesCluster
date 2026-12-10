@@ -97,7 +97,7 @@ if [[ ! -f "${CONFIG_DIR}/secrets.yaml" ]]; then
         --kubernetes-version "${KUBERNETES_VERSION}" \
         --install-image "ghcr.io/siderolabs/installer:${TALOS_VERSION}" \
         --install-disk "${INSTALL_DISK}" \
-        --config-patch-control-plane '{"cluster":{"allowSchedulingOnControlPlanes":true,"network":{"cni":{"name":"none"}},"proxy":{"disabled":false}},"machine":{"features":{"kubePrism":{"enabled":true,"port":7445}},"kubelet":{"extraMounts":[{"destination":"/var/local-path-provisioner","type":"bind","source":"/var/local-path-provisioner","options":["bind","rshared","rw"]}]}}}'
+        --config-patch-control-plane '{"machine":{"features":{"kubePrism":{"enabled":true,"port":7445}},"kubelet":{"extraMounts":[{"destination":"/var/local-path-provisioner","type":"bind","source":"/var/local-path-provisioner","options":["bind","rshared","rw"]}]}}}'
     log "✅ Base configuration generated successfully."
 else
     log "ℹ️ Base configurations already exist. Skipping generation."
