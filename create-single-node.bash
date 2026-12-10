@@ -96,7 +96,7 @@ if [[ ! -f "${CONFIG_DIR}/secrets.yaml" ]]; then
         --talos-version "${TALOS_VERSION}" \
         --kubernetes-version "${KUBERNETES_VERSION}" \
         --install-image "ghcr.io/siderolabs/installer:${TALOS_VERSION}" \
-        --install-disk "${INSTALL_DISK}" \
+        --install-disk "${INSTALL_DISK}"
     log "✅ Base configuration generated successfully."
 else
     log "ℹ️ Base configurations already exist. Skipping generation."
