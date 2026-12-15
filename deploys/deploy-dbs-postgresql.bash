@@ -11,6 +11,17 @@ POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
 
 echo "Deploying PostgreSQL ($APP_NAME) to namespace '$NAMESPACE'..."
 
+if ! command -v skopeo >/dev/null 2>&1; then
+  echo "Error: skopeo is required to resolve and pin the PostgreSQL image digest." >&2
+  exit 1
+fi
+
+POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
+POSTGRES_IMAGE_DIGEST="$(skopeo inspect --format '{{.Digest}}' "docker://$POSTGRES_IMAGE")"
+POSTGRES_IMAGE="docker.io/postgres@${POSTGRES_IMAGE_DIGEST}"
+
+echo "Resolved PostgreSQL image: $POSTGRES_IMAGE"
+
 kubectl apply -n "$NAMESPACE" -f - <<EOF
 apiVersion: v1
 kind: Secret
