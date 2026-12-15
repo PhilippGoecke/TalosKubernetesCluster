@@ -85,6 +85,19 @@ spec:
       targetPort: 3306
   selector:
     app: ${RELEASE_NAME}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${RELEASE_NAME}-nodeport
+spec:
+  type: NodePort
+  ports:
+    - port: 3306
+      targetPort: 3306
+      nodePort: 33306
+  selector:
+    app: ${RELEASE_NAME}
 EOF
 
 echo "Waiting for MariaDB pod to be ready..."
