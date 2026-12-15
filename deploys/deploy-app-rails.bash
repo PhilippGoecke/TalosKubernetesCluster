@@ -51,8 +51,13 @@ spec:
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
                 bundle install
                 bundle exec rails generate scaffold Post title:string body:text
-                bundle exec rails db:migrate
+                bundle exec rails db:prepare
               fi
+          env:
+            - name: RAILS_ENV
+              value: development
+            - name: DATABASE_URL
+              value: mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db
           volumeMounts:
             - name: app-volume
               mountPath: /workspace
