@@ -85,7 +85,7 @@ spec:
     - protocol: TCP
       port: 5432
       targetPort: 5432
-      nodePort: 35432
+      nodePort: 32345
   type: NodePort
 EOF
 
