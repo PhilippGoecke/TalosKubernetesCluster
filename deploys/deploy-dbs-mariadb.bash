@@ -95,7 +95,7 @@ spec:
   ports:
     - port: 3306
       targetPort: 3306
-      nodePort: 33306
+      nodePort: 30306
   selector:
     app: ${RELEASE_NAME}
 EOF
