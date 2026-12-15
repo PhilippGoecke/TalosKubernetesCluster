@@ -7,8 +7,7 @@ APP_NAME="postgresdb"
 DB_NAME="mydb"
 DB_USER="myuser"
 DB_PASSWORD="mypassword"
-#POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
-POSTGRES_IMAGE="docker.io/postgres@97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"
+POSTGRES_IMAGE="docker.io/postgres:18-trixie"
 
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 
