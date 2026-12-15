@@ -43,13 +43,15 @@ spec:
               set -e
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
                 apt-get update
-                apt-get install -y --no-install-recommends default-libmysqlclient-dev
+                apt-get install -y --no-install-recommends default-libmysqlclient-dev libmariadb-dev
                 rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
                 rails new ${APP_NAME} --database=mysql --skip-git --skip-bundle
                 cd ${APP_NAME}
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
                 bundle install
+                bundle exec rails generate scaffold Post title:string body:text
+                bundle exec rails db:migrate
               fi
           volumeMounts:
             - name: app-volume
