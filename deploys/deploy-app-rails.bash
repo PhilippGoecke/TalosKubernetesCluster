@@ -88,7 +88,8 @@ spec:
   ports:
     - port: 80
       targetPort: ${PORT}
-  type: ClusterIP
+      nodePort: 30000
+  type: NodePort
 EOF
 
 echo "Waiting for rollout..."
