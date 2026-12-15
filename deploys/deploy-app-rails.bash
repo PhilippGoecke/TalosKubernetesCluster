@@ -8,6 +8,11 @@ NAMESPACE="${NAMESPACE:-rails}"
 RUBY_IMAGE="${RUBY_IMAGE:-ruby:4.0.10}"
 REPLICAS="${REPLICAS:-1}"
 PORT="${PORT:-3000}"
+DB_NAME="${DB_NAME:-mydb}"
+DB_USER="${DB_USER:-myuser}"
+DB_PASSWORD="${DB_PASSWORD:-mypassword}"
+DB_HOST="${DB_HOST:-postgresdb.postgresql.svc.cluster.local}"
+DB_PORT="${DB_PORT:-5432}"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
 
@@ -43,10 +48,10 @@ spec:
               set -e
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
                 apt-get update
-                apt-get install -y --no-install-recommends default-libmysqlclient-dev libmariadb-dev
+                apt-get install -y --no-install-recommends libpq-dev
                 rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
-                rails new ${APP_NAME} --database=mysql --skip-git --skip-bundle
+                rails new ${APP_NAME} --database=postgresql --skip-git --skip-bundle
                 cd ${APP_NAME}
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
                 bundle install
@@ -57,7 +62,7 @@ spec:
             - name: RAILS_ENV
               value: development
             - name: DATABASE_URL
-              value: mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db
+              value: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
           volumeMounts:
             - name: app-volume
               mountPath: /workspace
@@ -69,7 +74,7 @@ spec:
           args:
             - |
               apt-get update
-              apt-get install -y --no-install-recommends default-libmysqlclient-dev
+              apt-get install -y --no-install-recommends libpq-dev
               rm -rf /var/lib/apt/lists/*
               gem install rails --no-document >/dev/null 2>&1 || true
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
@@ -80,7 +85,7 @@ spec:
             - name: RAILS_LOG_TO_STDOUT
               value: "1"
             - name: DATABASE_URL
-              value: mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db
+              value: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
           ports:
             - containerPort: ${PORT}
           readinessProbe:
