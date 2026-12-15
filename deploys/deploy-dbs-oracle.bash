@@ -64,6 +64,18 @@ spec:
       securityContext:
         fsGroup: 54321
         fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        - name: prepare-oradata
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - mkdir -p /opt/oracle/oradata && chown 54321:54321 /opt/oracle/oradata && chmod 2775 /opt/oracle/oradata
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: oradata
+              mountPath: /opt/oracle/oradata
       containers:
         - name: oracle-free
           image: ${IMAGE}
