@@ -40,6 +40,16 @@ spec:
       labels:
         app: ${APP_NAME}
     spec:
+      initContainers:
+        - name: clear-pgdata
+          image: ${POSTGRES_IMAGE}
+          command:
+            - sh
+            - -c
+            - find /var/lib/postgresql/data -mindepth 1 -delete
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
       containers:
         - name: postgres
           image: ${POSTGRES_IMAGE}
