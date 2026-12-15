@@ -148,6 +148,22 @@ spec:
       name: listener
   selector:
     app: ${RELEASE_NAME}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${RELEASE_NAME}-nodeport
+  namespace: ${NAMESPACE}
+spec:
+  type: NodePort
+  ports:
+    - port: 1521
+      targetPort: 1521
+      nodePort: 31521
+      protocol: TCP
+      name: listener
+  selector:
+    app: ${RELEASE_NAME}
 EOF
 
 echo "Waiting for Oracle Database Free pod to become Ready (full image initialization may take 3-5 minutes)..."
@@ -165,3 +181,4 @@ echo ""
 echo "To connect locally via port-forwarding:"
 echo " kubectl port-forward svc/${RELEASE_NAME} 1521:1521 -n ${NAMESPACE}"
 echo " sqlplus ${APP_USER}/${APP_PASSWORD}@localhost:1521/FREEPDB1"
+echo "NodePort service: ${RELEASE_NAME}-nodeport (retrieve assigned port with kubectl get svc ${RELEASE_NAME}-nodeport -n ${NAMESPACE})"
