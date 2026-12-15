@@ -60,12 +60,13 @@ metadata:
   name: ${PMA_NAME}
   namespace: ${NAMESPACE}
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: ${PMA_NAME}
   ports:
     - port: 80
       targetPort: 80
+      nodePort: 30305
 EOF
 
 kubectl -n "${NAMESPACE}" rollout status deployment/"${PMA_NAME}" --timeout=180s
