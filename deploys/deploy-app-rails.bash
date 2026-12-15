@@ -47,8 +47,8 @@ spec:
             - |
               set -e
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
-                apt-get update
-                apt-get install -y --no-install-recommends libpq-dev
+                apt update
+                apt install -y --no-install-recommends libpq-dev
                 rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
                 rails new ${APP_NAME} --database=postgresql --skip-git --skip-bundle
@@ -73,8 +73,8 @@ spec:
           command: ["/bin/bash", "-c"]
           args:
             - |
-              apt-get update
-              apt-get install -y --no-install-recommends libpq-dev
+              apt update
+              apt install -y --no-install-recommends libpq-dev
               rm -rf /var/lib/apt/lists/*
               gem install rails --no-document >/dev/null 2>&1 || true
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
