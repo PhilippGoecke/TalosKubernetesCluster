@@ -8,7 +8,7 @@ DB_ROOT_PASSWORD="ChangeMeRoot123!"
 DB_NAME="myapp_db"
 DB_USER="myapp_user"
 DB_PASSWORD="myapp_password"
-MARIADB_IMAGE="docker.io/mariadb:12.3"
+MARIADB_IMAGE="docker.io/mariadb:13.1"
 
 echo "Creating namespace '$NAMESPACE'..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
