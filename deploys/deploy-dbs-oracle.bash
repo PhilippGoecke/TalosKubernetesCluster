@@ -7,7 +7,7 @@ RELEASE_NAME="${RELEASE_NAME:-oracle-free}"
 DB_PASSWORD="${DB_PASSWORD:-OracleFree123}"
 APP_USER="${APP_USER:-dbuser}"
 APP_PASSWORD="${APP_PASSWORD:-dbpassword}"
-IMAGE="${IMAGE:container-registry.oracle.com/database/free:latest}"
+IMAGE="${IMAGE:-container-registry.oracle.com/database/free:latest}"
 
 echo "Deploying Oracle Database Free (${IMAGE}) into namespace '${NAMESPACE}' with user '${APP_USER}'..."
 
