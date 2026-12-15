@@ -103,4 +103,4 @@ echo "Login:    ${PGADMIN_EMAIL} / ${PGADMIN_PASSWORD}"
 echo "DB:       ${APP_NAME}.${NAMESPACE}.svc.cluster.local:5432 (db=${DB_NAME}, user=${DB_USER})"
 echo "When prompted for the server password, use: ${DB_PASSWORD}"
 
-kubectl -n "$NAMESPACE" port-forward svc/pgadmin "${PGADMIN_PORT}:80"
+# kubectl -n "$NAMESPACE" port-forward svc/pgadmin "${PGADMIN_PORT}:80"
