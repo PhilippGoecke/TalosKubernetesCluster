@@ -61,6 +61,9 @@ spec:
       labels:
         app: ${RELEASE_NAME}
     spec:
+      securityContext:
+        fsGroup: 54321
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: oracle-free
           image: ${IMAGE}
