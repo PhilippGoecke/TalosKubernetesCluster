@@ -2,14 +2,14 @@
 set -euo pipefail
 
 # Configuration variables
-NAMESPACE="default"
-APP_NAME="postgres-ephemeral"
+NAMESPACE="postgresql"
+APP_NAME="postgresql"
 DB_NAME="mydb"
 DB_USER="myuser"
 DB_PASSWORD="mypassword"
-POSTGRES_IMAGE="postgres:17-alpine"
+POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
 
-echo "Deploying ephemeral PostgreSQL ($APP_NAME) to namespace '$NAMESPACE'..."
+echo "Deploying PostgreSQL ($APP_NAME) to namespace '$NAMESPACE'..."
 
 kubectl apply -n "$NAMESPACE" -f - <<EOF
 apiVersion: v1
