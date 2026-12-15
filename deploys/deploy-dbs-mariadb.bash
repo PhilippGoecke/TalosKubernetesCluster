@@ -2,12 +2,13 @@
 set -e
 
 # --- Configuration ---
-NAMESPACE="mariadb-ephemeral"
+NAMESPACE="mariadb"
 RELEASE_NAME="mariadb"
 DB_ROOT_PASSWORD="ChangeMeRoot123!"
 DB_NAME="myapp_db"
 DB_USER="myapp_user"
-DB_PASSWORD="ChangeMeUser123!"
+DB_PASSWORD="myapp_password"
+MARIADB_IMAGE="docker.io/mariadb:12.3"
 
 echo "Creating namespace '$NAMESPACE'..."
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
@@ -41,7 +42,7 @@ spec:
     spec:
       containers:
         - name: mariadb
-          image: mariadb:11.4
+          image: ${MARIADB_IMAGE}
           ports:
             - containerPort: 3306
               name: mysql
