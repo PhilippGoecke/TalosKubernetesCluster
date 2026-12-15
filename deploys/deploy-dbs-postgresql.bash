@@ -3,22 +3,14 @@ set -euo pipefail
 
 # Configuration variables
 NAMESPACE="postgresql"
-APP_NAME="postgresql"
+APP_NAME="postgresdb"
 DB_NAME="mydb"
 DB_USER="myuser"
 DB_PASSWORD="mypassword"
-POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
+#POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
+POSTGRES_IMAGE="docker.io/postgres@97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"
 
 echo "Deploying PostgreSQL ($APP_NAME) to namespace '$NAMESPACE'..."
-
-if ! command -v skopeo >/dev/null 2>&1; then
-  echo "Error: skopeo is required to resolve and pin the PostgreSQL image digest." >&2
-  exit 1
-fi
-
-POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
-POSTGRES_IMAGE_DIGEST="$(skopeo inspect --format '{{.Digest}}' "docker://$POSTGRES_IMAGE")"
-POSTGRES_IMAGE="docker.io/postgres@${POSTGRES_IMAGE_DIGEST}"
 
 echo "Resolved PostgreSQL image: $POSTGRES_IMAGE"
 
