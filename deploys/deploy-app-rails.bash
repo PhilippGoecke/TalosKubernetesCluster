@@ -42,8 +42,11 @@ spec:
             - |
               set -e
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
+                apt-get update
+                apt-get install -y --no-install-recommends default-libmysqlclient-dev
+                rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
-                rails new ${APP_NAME} --skip-git --skip-bundle
+                rails new ${APP_NAME} --database=mysql --skip-git --skip-bundle
                 cd ${APP_NAME}
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
                 bundle install
@@ -58,6 +61,9 @@ spec:
           command: ["/bin/bash", "-c"]
           args:
             - |
+              apt-get update
+              apt-get install -y --no-install-recommends default-libmysqlclient-dev
+              rm -rf /var/lib/apt/lists/*
               gem install rails --no-document >/dev/null 2>&1 || true
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle exec rails server -b 0.0.0.0 -p ${PORT}
@@ -66,6 +72,8 @@ spec:
               value: development
             - name: RAILS_LOG_TO_STDOUT
               value: "1"
+            - name: DATABASE_URL
+              value: mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db
           ports:
             - containerPort: ${PORT}
           readinessProbe:
@@ -97,3 +105,4 @@ kubectl rollout status deployment/"$APP_NAME" -n "$NAMESPACE" --timeout=600s
 
 echo "Deployed. Access with:"
 echo "  kubectl port-forward -n $NAMESPACE svc/$APP_NAME 8080:80"
+echo "  NodePort access: <NodeIP>:30000"
