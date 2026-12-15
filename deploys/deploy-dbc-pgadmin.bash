@@ -10,6 +10,7 @@ DB_PASSWORD="mypassword"
 PGADMIN_EMAIL="admin@example.com"
 PGADMIN_PASSWORD="adminpassword"
 PGADMIN_PORT=8080
+PGADMIN_IMAGE="dpage/pgadmin4:latest"
 
 kubectl get namespace "$NAMESPACE" >/dev/null 2>&1 || kubectl create namespace "$NAMESPACE"
 
@@ -58,7 +59,8 @@ spec:
     spec:
       containers:
         - name: pgadmin
-          image: dpage/pgadmin4:latest
+          image: "${PGADMIN_IMAGE}"
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
           env:
@@ -84,11 +86,13 @@ metadata:
   name: pgadmin
   namespace: ${NAMESPACE}
 spec:
+  type: NodePort
   selector:
     app: pgadmin
   ports:
     - port: 80
       targetPort: 80
+      nodePort: 32344
 EOF
 
 kubectl -n "$NAMESPACE" rollout status deployment/pgadmin --timeout=180s
