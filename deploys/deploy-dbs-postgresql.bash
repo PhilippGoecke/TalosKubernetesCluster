@@ -10,9 +10,9 @@ DB_PASSWORD="mypassword"
 #POSTGRES_IMAGE="docker.io/postgres:17.12-trixie"
 POSTGRES_IMAGE="docker.io/postgres@97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"
 
-echo "Deploying PostgreSQL ($APP_NAME) to namespace '$NAMESPACE'..."
+kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 
-echo "Resolved PostgreSQL image: $POSTGRES_IMAGE"
+echo "Deploying PostgreSQL ($APP_NAME) to namespace '$NAMESPACE'..."
 
 kubectl apply -n "$NAMESPACE" -f - <<EOF
 apiVersion: v1
@@ -64,7 +64,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: ${APP_NAME}
+  name: ${APP_NAME}-clusterip
 spec:
   selector:
     app: ${APP_NAME}
@@ -73,6 +73,20 @@ spec:
       port: 5432
       targetPort: 5432
   type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${APP_NAME}-nodeport
+spec:
+  selector:
+    app: ${APP_NAME}
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+      nodePort: 35432
+  type: NodePort
 EOF
 
 echo "Waiting for pod to become ready..."
