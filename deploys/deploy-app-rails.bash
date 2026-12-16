@@ -12,8 +12,10 @@ PORT="${PORT:-3000}"
 #DATABASE_URL="mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db"
 #DB_ADAPTER="postgresql"
 #DATABASE_URL="postgresql://myuser:mypassword@postgresdb.postgresql.svc.cluster.local:5432/mydb"
-DB_ADAPTER="oracle_enhanced"
-DATABASE_URL="oracle://dbuser:dbpassword@oracle-db.oracle.svc.cluster.local:1521/FREEPDB1"
+#DB_ADAPTER="oracle_enhanced"
+#DATABASE_URL="oracle://dbuser:dbpassword@oracle-db.oracle.svc.cluster.local:1521/FREEPDB1"
+DB_ADAPTER="mongodb"
+DATABASE_URL="mongodb://appuser:changeme-app@mongodb.mongodb.svc.cluster.local:27017/appdb"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
 
@@ -64,14 +66,26 @@ spec:
               ln -sf "\${client_lib}" /workspace/instantclient/libclntsh.so
               rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
               gem install rails --no-document
-              rails new ${APP_NAME} --skip-git --skip-bundle
+              if [ "${DB_ADAPTER}" = "mongodb" ]; then
+                rails new ${APP_NAME} --database=mongodb --skip-git --skip-bundle --skip-active-record
+              elif [ "${DB_ADAPTER}" = "oracle_enhanced" ]; then
+                rails new ${APP_NAME} --skip-git --skip-bundle
+              elif [ "${DB_ADAPTER}" = "postgresql" ]; then
+                rails new ${APP_NAME} --database=postgresql --skip-git --skip-bundle
+              elif [ "${DB_ADAPTER}" = "mysql" ]; then
+                rails new ${APP_NAME} --database=mysql --skip-git --skip-bundle
+              fi
               cd ${APP_NAME}
-              bundle add activerecord-oracle_enhanced-adapter
+              if [ "${DB_ADAPTER}" = "oracle_enhanced" ]; then
+                bundle add activerecord-oracle_enhanced-adapter
+              fi
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle config set --local build.ruby-oci8 "--with-instant-client=/workspace/instantclient --with-instant-client-include=/workspace/instantclient/sdk/include --with-instant-client-lib=/workspace/instantclient"
               bundle install
               bundle exec rails generate scaffold Post title:string body:text
-              bundle exec rails db:prepare
+              if [ "${DB_ADAPTER}" != "mongodb" ]; then
+                bundle exec rails db:prepare
+              fi
               chown -R 1000:1000 /workspace
           env:
             - name: RAILS_ENV
