@@ -82,6 +82,8 @@ spec:
               elif [ "${DB_ADAPTER}" = "mongodb" ]; then  
                 bundle add mongoid
                 bundle exec rails generate mongoid:config
+                sed -i -e 's/myrailsapp_test/appdb/g' -e 's/localhost/mongodb.mongodb.svc.cluster.local/g' config/mongoid.yml
+                sed -i -e '/^      options:\$/a\\        user: appuser\\n        password: changeme-app\\n        auth_source: appdb' config/mongoid.yml
               fi
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle install
