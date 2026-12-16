@@ -67,7 +67,8 @@ spec:
               rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
               gem install rails --no-document
               if [ "${DB_ADAPTER}" = "mongodb" ]; then
-                rails new ${APP_NAME} --database=mongodb --skip-git --skip-bundle --skip-active-record
+                rails new ${APP_NAME} --skip-git --skip-bundle --skip-active-record
+                bundle add mongoid
               elif [ "${DB_ADAPTER}" = "oracle_enhanced" ]; then
                 rails new ${APP_NAME} --skip-git --skip-bundle
               elif [ "${DB_ADAPTER}" = "postgresql" ]; then
