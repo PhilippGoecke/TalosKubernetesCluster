@@ -82,20 +82,6 @@ spec:
               elif [ "${DB_ADAPTER}" = "mongodb" ]; then  
                 bundle add mongoid
                 bundle exec rails generate mongoid:config
-                cat > config/mongoid.yml <<'MONGOID_EOF'
-development:
-  clients:
-    default:
-      uri: <%= ENV.fetch("DATABASE_URL") %>
-test:
-  clients:
-    default:
-      uri: <%= ENV.fetch("DATABASE_URL") %>
-production:
-  clients:
-    default:
-      uri: <%= ENV.fetch("DATABASE_URL") %>
-MONGOID_EOF
               fi
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle install
