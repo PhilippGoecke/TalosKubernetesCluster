@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Configuration variables
-NAMESPACE="${NAMESPACE:-oracle-free}"
-RELEASE_NAME="${RELEASE_NAME:-oracle-free}"
+NAMESPACE="${NAMESPACE:-oracle}"
+APP_NAME="${APP_NAME:-oracle-db}"
 DB_PASSWORD="${DB_PASSWORD:-OracleFree123}"
 APP_USER="${APP_USER:-dbuser}"
 APP_PASSWORD="${APP_PASSWORD:-dbpassword}"
@@ -20,7 +20,7 @@ metadata:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: ${RELEASE_NAME}-secret
+  name: ${APP_NAME}-secret
   namespace: ${NAMESPACE}
 type: Opaque
 stringData:
@@ -31,7 +31,7 @@ stringData:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: ${RELEASE_NAME}-init-scripts
+  name: ${APP_NAME}-init-scripts
   namespace: ${NAMESPACE}
 data:
   01_create_user.sh: |
@@ -47,19 +47,19 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ${RELEASE_NAME}
+  name: ${APP_NAME}
   namespace: ${NAMESPACE}
   labels:
-    app: ${RELEASE_NAME}
+    app: ${APP_NAME}
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: ${RELEASE_NAME}
+      app: ${APP_NAME}
   template:
     metadata:
       labels:
-        app: ${RELEASE_NAME}
+        app: ${APP_NAME}
     spec:
       securityContext:
         fsGroup: 54321
@@ -86,17 +86,17 @@ spec:
             - name: ORACLE_PWD
               valueFrom:
                 secretKeyRef:
-                  name: ${RELEASE_NAME}-secret
+                  name: ${APP_NAME}-secret
                   key: ORACLE_PWD
             - name: APP_USER
               valueFrom:
                 secretKeyRef:
-                  name: ${RELEASE_NAME}-secret
+                  name: ${APP_NAME}-secret
                   key: APP_USER
             - name: APP_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: ${RELEASE_NAME}-secret
+                  name: ${APP_NAME}-secret
                   key: APP_PASSWORD
           resources:
             requests:
@@ -131,13 +131,13 @@ spec:
             sizeLimit: 1Gi
         - name: init-scripts
           configMap:
-            name: ${RELEASE_NAME}-init-scripts
+            name: ${APP_NAME}-init-scripts
             defaultMode: 0755
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: ${RELEASE_NAME}
+  name: ${APP_NAME}
   namespace: ${NAMESPACE}
 spec:
   type: ClusterIP
@@ -147,12 +147,12 @@ spec:
       protocol: TCP
       name: listener
   selector:
-    app: ${RELEASE_NAME}
+    app: ${APP_NAME}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: ${RELEASE_NAME}-nodeport
+  name: ${APP_NAME}-nodeport
   namespace: ${NAMESPACE}
 spec:
   type: NodePort
@@ -163,22 +163,22 @@ spec:
       protocol: TCP
       name: listener
   selector:
-    app: ${RELEASE_NAME}
+    app: ${APP_NAME}
 EOF
 
 echo "Waiting for Oracle Database Free pod to become Ready (full image initialization may take 3-5 minutes)..."
-kubectl rollout status deployment/${RELEASE_NAME} -n ${NAMESPACE} --timeout=600s
+kubectl rollout status deployment/${APP_NAME} -n ${NAMESPACE} --timeout=600s
 
 echo ""
 echo "✅ Oracle Database Free is up and running!"
 echo "------------------------------------------------------------"
-echo "Internal Cluster Host : ${RELEASE_NAME}.${NAMESPACE}.svc.cluster.local"
+echo "Internal Cluster Host : ${APP_NAME}.${NAMESPACE}.svc.cluster.local"
 echo "Port : 1521"
 echo "PDB Service Name : FREEPDB1"
 echo "App User / Password : ${APP_USER} / ${APP_PASSWORD}"
 echo "Admin User / Password : SYS (or SYSTEM) / ${DB_PASSWORD}"
 echo ""
 echo "To connect locally via port-forwarding:"
-echo " kubectl port-forward svc/${RELEASE_NAME} 1521:1521 -n ${NAMESPACE}"
+echo " kubectl port-forward svc/${APP_NAME} 1521:1521 -n ${NAMESPACE}"
 echo " sqlplus ${APP_USER}/${APP_PASSWORD}@localhost:1521/FREEPDB1"
-echo "NodePort service: ${RELEASE_NAME}-nodeport (retrieve assigned port with kubectl get svc ${RELEASE_NAME}-nodeport -n ${NAMESPACE})"
+echo "NodePort service: ${APP_NAME}-nodeport (retrieve assigned port with kubectl get svc ${APP_NAME}-nodeport -n ${NAMESPACE})"
