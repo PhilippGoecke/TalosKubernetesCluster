@@ -60,7 +60,7 @@ spec:
               ls -lisah /workspace/instantclient/
               test -f /workspace/instantclient/sdk/include/oci.h || { echo "Oracle SDK header oci.h is missing" >&2; exit 1; }
               client_lib=\$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so.*' -print -quit)
-              test -n "\${client_lib}"
+              test -n "\${client_lib}" || { echo "Oracle client library libclntsh.so.* is missing" >&2; exit 1; }
               ln -sf "\${client_lib}" /workspace/instantclient/libclntsh.so
               rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
               gem install rails --no-document
@@ -72,6 +72,7 @@ spec:
               bundle install
               bundle exec rails generate scaffold Post title:string body:text
               bundle exec rails db:prepare
+              chown -R 1000:1000 /workspace
           env:
             - name: RAILS_ENV
               value: development
@@ -87,14 +88,15 @@ spec:
       containers:
         - name: rails
           image: ${RUBY_IMAGE}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
           workingDir: /workspace/${APP_NAME}
           command: ["/bin/bash", "-c"]
           args:
             - |
-              apt update
-              apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev
-              rm -rf /var/lib/apt/lists/*
-              gem install rails --no-document >/dev/null 2>&1 || true
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle exec rails server -b 0.0.0.0 -p ${PORT}
           env:
