@@ -51,12 +51,12 @@ spec:
                 secretKeyRef:
                   name: $NAME-credentials
                   key: password
-                      - name: MONGO_APP_USER
-                        value: "$MONGO_APP_USER"
-                      - name: MONGO_APP_PASSWORD
-                        value: "$MONGO_APP_PASSWORD"
-                      - name: MONGO_APP_DATABASE
-                        value: "$MONGO_APP_DATABASE"
+            - name: MONGO_APP_USER
+              value: "$MONGO_APP_USER"
+            - name: MONGO_APP_PASSWORD
+              value: "$MONGO_APP_PASSWORD"
+            - name: MONGO_APP_DATABASE
+              value: "$MONGO_APP_DATABASE"
           volumeMounts:
             - name: data
               mountPath: /data/db
