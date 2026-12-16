@@ -80,6 +80,20 @@ spec:
   ports:
     - port: 27017
       targetPort: 27017
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${NAME}-nodeport
+spec:
+  selector:
+    app: $NAME
+  ports:
+    - protocol: TCP
+      port: 27017
+      targetPort: 27017
+      nodePort: 32017
+  type: NodePort
 EOF
 
 kubectl -n "$NAMESPACE" rollout status deployment/"$NAME" --timeout=180s
