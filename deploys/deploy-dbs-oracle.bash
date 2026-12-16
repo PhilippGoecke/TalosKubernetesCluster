@@ -40,7 +40,7 @@ data:
     sqlplus -s / as sysdba <<EOSQL
       ALTER SESSION SET CONTAINER = FREEPDB1;
       CREATE USER ${APP_USER} IDENTIFIED BY "${APP_PASSWORD}" QUOTA UNLIMITED ON USERS;
-      GRANT CONNECT, RESOURCE TO ${APP_USER};
+      GRANT CONNECT, RESOURCE, CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE VIEW TO ${APP_USER};
       EXIT;
     EOSQL
 ---
@@ -111,7 +111,7 @@ spec:
             - name: dshm
               mountPath: /dev/shm
             - name: init-scripts
-              mountPath: /container-entrypoint-initdb.d/setup
+              mountPath: /opt/oracle/scripts/setup
           readinessProbe:
             exec:
               command:
