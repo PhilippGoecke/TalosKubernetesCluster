@@ -59,12 +59,15 @@ spec:
                 mkdir -p /workspace/instantclient
                 cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
                 client_lib=""
+                candidate=""
+                shopt -s nullglob
                 for candidate in /workspace/instantclient/libclntsh.so.*; do
                   if [ -e "$candidate" ]; then
                     client_lib="$candidate"
                     break
                   fi
                 done
+                shopt -u nullglob
                 test -n "$client_lib" || { echo "Oracle Instant Client library libclntsh.so.* not found" >&2; exit 1; }
                 ln -sfn "$(basename "$client_lib")" /workspace/instantclient/libclntsh.so
                 rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
