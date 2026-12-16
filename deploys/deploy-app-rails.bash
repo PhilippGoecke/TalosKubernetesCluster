@@ -13,6 +13,7 @@ DB_USER="${DB_USER:-myuser}"
 DB_PASSWORD="${DB_PASSWORD:-mypassword}"
 DB_HOST="${DB_HOST:-postgresdb.postgresql.svc.cluster.local}"
 DB_PORT="${DB_PORT:-5432}"
+DB_ADAPTER="${DB_ADAPTER:-postgresql}"
 DATABASE_URL="postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
@@ -49,10 +50,10 @@ spec:
               set -e
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
                 apt update
-                apt install -y --no-install-recommends libpq-dev
+                apt install -y --no-install-recommends libpq-dev libmariadb-dev
                 rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
-                rails new ${APP_NAME} --database=postgresql --skip-git --skip-bundle
+                rails new ${APP_NAME} --database=${DB_ADAPTER} --skip-git --skip-bundle
                 cd ${APP_NAME}
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
                 bundle install
@@ -75,7 +76,7 @@ spec:
           args:
             - |
               apt update
-              apt install -y --no-install-recommends libpq-dev
+              apt install -y --no-install-recommends libpq-dev libmariadb-dev
               rm -rf /var/lib/apt/lists/*
               gem install rails --no-document >/dev/null 2>&1 || true
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
