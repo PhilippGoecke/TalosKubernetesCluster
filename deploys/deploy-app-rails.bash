@@ -55,19 +55,6 @@ spec:
                 rails new ${APP_NAME} --skip-git --skip-bundle
                 cd ${APP_NAME}
                 bundle add activerecord-oracle_enhanced-adapter
-                cat > config/database.yml <<'DBCONFIG'
-default: &default
-  adapter: oracle_enhanced
-  database: //oracle-free.oracle-free.svc.cluster.local:1521/FREEPDB1
-  username: dbuser
-  password: dbpassword
-
-development:
-  <<: *default
-
-test:
-  <<: *default
-DBCONFIG
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
                 bundle install
                 bundle exec rails generate scaffold Post title:string body:text
