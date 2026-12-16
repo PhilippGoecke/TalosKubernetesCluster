@@ -57,6 +57,7 @@ spec:
               unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
               cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
               ls -lisah /workspace/instantclient/
+              test -f /workspace/instantclient/sdk/include/oci.h || { echo "Oracle SDK header oci.h is missing" >&2; exit 1; }
               client_lib=\$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so.*' -print -quit)
               test -n "\${client_lib}"
               ln -sf "\${client_lib}" /workspace/instantclient/libclntsh.so
@@ -66,7 +67,7 @@ spec:
               cd ${APP_NAME}
               bundle add activerecord-oracle_enhanced-adapter
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
-              bundle config set --local build.ruby-oci8 --with-instant-client=/workspace/instantclient
+              bundle config set --local build.ruby-oci8 "--with-instant-client=/workspace/instantclient --with-instant-client-include=/workspace/instantclient/sdk/include --with-instant-client-lib=/workspace/instantclient"
               bundle install
               bundle exec rails generate scaffold Post title:string body:text
               bundle exec rails db:prepare
