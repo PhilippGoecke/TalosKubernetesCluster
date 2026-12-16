@@ -56,6 +56,7 @@ spec:
                 curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-sdk-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-sdk.zip
                 unzip -q /tmp/instantclient-basic.zip -d /tmp/oracle-client
                 unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
+                mkdir -p /workspace/instantclient
                 cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
                 client_lib=$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so.*' -print -quit)
                 test -n "$client_lib"
