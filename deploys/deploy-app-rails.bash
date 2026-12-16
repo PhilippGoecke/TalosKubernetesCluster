@@ -49,7 +49,7 @@ spec:
               set -e
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
                 apt update
-                apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1 libaio-dev
+                apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev
                 rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
                 rails new ${APP_NAME} --skip-git --skip-bundle
@@ -76,7 +76,7 @@ spec:
           args:
             - |
               apt update
-              apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1 libaio-dev
+              apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev
               rm -rf /var/lib/apt/lists/*
               gem install rails --no-document >/dev/null 2>&1 || true
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
