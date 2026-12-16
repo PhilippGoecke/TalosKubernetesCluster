@@ -47,15 +47,28 @@ spec:
           args:
             - |
               set -e
+              apt update
+              apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev curl unzip
+              rm -rf /var/lib/apt/lists/*
+              if [ ! -f /workspace/instantclient/libclntsh.so ]; then
+                mkdir -p /workspace/instantclient /tmp/oracle-client
+                curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-basiclite-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-basic.zip
+                curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-sdk-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-sdk.zip
+                unzip -q /tmp/instantclient-basic.zip -d /tmp/oracle-client
+                unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
+                cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
+                client_lib=$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so.*' -print -quit)
+                test -n "$client_lib"
+                ln -sf "$client_lib" /workspace/instantclient/libclntsh.so
+                rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
+              fi
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
-                apt update
-                apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev
-                rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
                 rails new ${APP_NAME} --skip-git --skip-bundle
                 cd ${APP_NAME}
                 bundle add activerecord-oracle_enhanced-adapter
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
+                bundle config set --local build.ruby-oci8 --with-instant-client=/workspace/instantclient
                 bundle install
                 bundle exec rails generate scaffold Post title:string body:text
                 bundle exec rails db:prepare
@@ -65,6 +78,10 @@ spec:
               value: development
             - name: DATABASE_URL
               value: ${DATABASE_URL}
+            - name: ORACLE_HOME
+              value: /workspace/instantclient
+            - name: LD_LIBRARY_PATH
+              value: /workspace/instantclient
           volumeMounts:
             - name: app-volume
               mountPath: /workspace
@@ -88,6 +105,10 @@ spec:
               value: "1"
             - name: DATABASE_URL
               value: ${DATABASE_URL}
+            - name: ORACLE_HOME
+              value: /workspace/instantclient
+            - name: LD_LIBRARY_PATH
+              value: /workspace/instantclient
           ports:
             - containerPort: ${PORT}
           readinessProbe:
