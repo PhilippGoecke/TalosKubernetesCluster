@@ -68,7 +68,6 @@ spec:
               gem install rails --no-document
               if [ "${DB_ADAPTER}" = "mongodb" ]; then
                 rails new ${APP_NAME} --skip-git --skip-bundle --skip-active-record
-                bundle add mongoid
               elif [ "${DB_ADAPTER}" = "oracle_enhanced" ]; then
                 rails new ${APP_NAME} --skip-git --skip-bundle
               elif [ "${DB_ADAPTER}" = "postgresql" ]; then
@@ -79,9 +78,11 @@ spec:
               cd ${APP_NAME}
               if [ "${DB_ADAPTER}" = "oracle_enhanced" ]; then
                 bundle add activerecord-oracle_enhanced-adapter
+                bundle config set --local build.ruby-oci8 "--with-instant-client=/workspace/instantclient --with-instant-client-include=/workspace/instantclient/sdk/include --with-instant-client-lib=/workspace/instantclient"
+              elif [ "${DB_ADAPTER}" = "mongodb" ]; then  
+                bundle add mongoid
               fi
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
-              bundle config set --local build.ruby-oci8 "--with-instant-client=/workspace/instantclient --with-instant-client-include=/workspace/instantclient/sdk/include --with-instant-client-lib=/workspace/instantclient"
               bundle install
               bundle exec rails generate scaffold Post title:string body:text
               if [ "${DB_ADAPTER}" != "mongodb" ]; then
