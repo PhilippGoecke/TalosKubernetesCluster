@@ -13,6 +13,7 @@ DB_USER="${DB_USER:-myuser}"
 DB_PASSWORD="${DB_PASSWORD:-mypassword}"
 DB_HOST="${DB_HOST:-postgresdb.postgresql.svc.cluster.local}"
 DB_PORT="${DB_PORT:-5432}"
+DATABASE_URL="postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
 
@@ -62,7 +63,7 @@ spec:
             - name: RAILS_ENV
               value: development
             - name: DATABASE_URL
-              value: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+              value: ${DATABASE_URL}
           volumeMounts:
             - name: app-volume
               mountPath: /workspace
@@ -85,7 +86,7 @@ spec:
             - name: RAILS_LOG_TO_STDOUT
               value: "1"
             - name: DATABASE_URL
-              value: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+              value: ${DATABASE_URL}
           ports:
             - containerPort: ${PORT}
           readinessProbe:
