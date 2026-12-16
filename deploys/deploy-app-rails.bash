@@ -50,30 +50,26 @@ spec:
               apt update
               apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev curl unzip
               rm -rf /var/lib/apt/lists/*
-              if [ ! -f /workspace/instantclient/libclntsh.so ]; then
-                mkdir -p /workspace/instantclient /tmp/oracle-client
-                curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-basiclite-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-basic.zip
-                curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-sdk-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-sdk.zip
-                unzip -q /tmp/instantclient-basic.zip -d /tmp/oracle-client
-                unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
-                mkdir -p /workspace/instantclient
-                cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
-                client_lib=$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so' -print -quit)
-                test -n "$client_lib"
-                ln -sf "$client_lib" /workspace/instantclient/libclntsh.so
-                rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
-              fi
-              if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
-                gem install rails --no-document
-                rails new ${APP_NAME} --skip-git --skip-bundle
-                cd ${APP_NAME}
-                bundle add activerecord-oracle_enhanced-adapter
-                bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
-                bundle config set --local build.ruby-oci8 --with-instant-client=/workspace/instantclient
-                bundle install
-                bundle exec rails generate scaffold Post title:string body:text
-                bundle exec rails db:prepare
-              fi
+              mkdir -p /workspace/instantclient /tmp/oracle-client
+              curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-basiclite-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-basic.zip
+              curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-sdk-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-sdk.zip
+              unzip -q /tmp/instantclient-basic.zip -d /tmp/oracle-client
+              unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
+              cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
+              ls -lisah /workspace/instantclient/
+              client_lib=$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so' -print -quit)
+              test -n "$client_lib"
+              ln -sf "$client_lib" /workspace/instantclient/libclntsh.so
+              rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
+              gem install rails --no-document
+              rails new ${APP_NAME} --skip-git --skip-bundle
+              cd ${APP_NAME}
+              bundle add activerecord-oracle_enhanced-adapter
+              bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
+              bundle config set --local build.ruby-oci8 --with-instant-client=/workspace/instantclient
+              bundle install
+              bundle exec rails generate scaffold Post title:string body:text
+              bundle exec rails db:prepare
           env:
             - name: RAILS_ENV
               value: development
