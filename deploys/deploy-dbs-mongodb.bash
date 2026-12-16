@@ -3,7 +3,7 @@ set -euo pipefail
 
 NAMESPACE="${NAMESPACE:-mongodb}"
 NAME="${NAME:-mongodb}"
-IMAGE="${IMAGE:-mongo:7.0}"
+IMAGE="${IMAGE:-docker.io/mongo:8.3}"
 MONGO_USER="${MONGO_USER:-admin}"
 MONGO_PASSWORD="${MONGO_PASSWORD:-changeme}"
 MONGO_APP_USER="${MONGO_APP_USER:-appuser}"
