@@ -6,6 +6,9 @@ NAME="${NAME:-mongodb}"
 IMAGE="${IMAGE:-mongo:7.0}"
 MONGO_USER="${MONGO_USER:-admin}"
 MONGO_PASSWORD="${MONGO_PASSWORD:-changeme}"
+MONGO_APP_USER="${MONGO_APP_USER:-appuser}"
+MONGO_APP_PASSWORD="${MONGO_APP_PASSWORD:-changeme-app}"
+MONGO_APP_DATABASE="${MONGO_APP_DATABASE:-appdb}"
 
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 
@@ -48,6 +51,12 @@ spec:
                 secretKeyRef:
                   name: $NAME-credentials
                   key: password
+                      - name: MONGO_APP_USER
+                        value: "$MONGO_APP_USER"
+                      - name: MONGO_APP_PASSWORD
+                        value: "$MONGO_APP_PASSWORD"
+                      - name: MONGO_APP_DATABASE
+                        value: "$MONGO_APP_DATABASE"
           volumeMounts:
             - name: data
               mountPath: /data/db
@@ -74,4 +83,9 @@ spec:
 EOF
 
 kubectl -n "$NAMESPACE" rollout status deployment/"$NAME" --timeout=180s
+kubectl -n "$NAMESPACE" exec deployment/"$NAME" -- mongosh --quiet \
+  --username "$MONGO_USER" \
+  --password "$MONGO_PASSWORD" \
+  --authenticationDatabase admin \
+  --eval 'const database = process.env.MONGO_APP_DATABASE; db.getSiblingDB(database).createUser({user: process.env.MONGO_APP_USER, pwd: process.env.MONGO_APP_PASSWORD, roles: [{role: "readWrite", db: database}]})'
 echo "MongoDB deployed (ephemeral storage): $NAME.$NAMESPACE.svc.cluster.local:27017"
