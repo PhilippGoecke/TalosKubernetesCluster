@@ -58,9 +58,15 @@ spec:
                 unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
                 mkdir -p /workspace/instantclient
                 cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
-                client_lib=$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so.*' -print -quit)
-                test -n "$client_lib"
-                ln -sf "$client_lib" /workspace/instantclient/libclntsh.so
+                client_lib=""
+                for candidate in /workspace/instantclient/libclntsh.so.*; do
+                  if [ -e "$candidate" ]; then
+                    client_lib="$candidate"
+                    break
+                  fi
+                done
+                test -n "$client_lib" || { echo "Oracle Instant Client library libclntsh.so.* not found" >&2; exit 1; }
+                ln -sfn "$(basename "$client_lib")" /workspace/instantclient/libclntsh.so
                 rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
               fi
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
