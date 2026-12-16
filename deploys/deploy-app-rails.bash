@@ -8,10 +8,10 @@ NAMESPACE="${NAMESPACE:-rails}"
 RUBY_IMAGE="${RUBY_IMAGE:-ruby:4.0.10}"
 REPLICAS="${REPLICAS:-1}"
 PORT="${PORT:-3000}"
-DB_ADAPTER="${DB_ADAPTER:-mysql}"
+DB_ADAPTER="mysql"
 DATABASE_URL="mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db"
-DB_ADAPTER="${DB_ADAPTER:-postgresql}"
-DATABASE_URL="postgresql://myuser:mypassword@postgresdb.postgresql.svc.cluster.local:5432/mydb"
+#DB_ADAPTER="postgresql"
+#DATABASE_URL="postgresql://myuser:mypassword@postgresdb.postgresql.svc.cluster.local:5432/mydb"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
 
