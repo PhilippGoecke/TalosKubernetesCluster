@@ -8,10 +8,12 @@ NAMESPACE="${NAMESPACE:-rails}"
 RUBY_IMAGE="${RUBY_IMAGE:-ruby:4.0.10}"
 REPLICAS="${REPLICAS:-1}"
 PORT="${PORT:-3000}"
-DB_ADAPTER="mysql"
-DATABASE_URL="mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db"
+#DB_ADAPTER="mysql"
+#DATABASE_URL="mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db"
 #DB_ADAPTER="postgresql"
 #DATABASE_URL="postgresql://myuser:mypassword@postgresdb.postgresql.svc.cluster.local:5432/mydb"
+DB_ADAPTER="oracle_enhanced"
+DATABASE_URL="oracle_enhanced://dbuser:dbpassword@oracle-free.oracle-free.svc.cluster.local:1521/FREEPDB1"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
 
@@ -47,11 +49,25 @@ spec:
               set -e
               if [ ! -f /workspace/${APP_NAME}/Gemfile ]; then
                 apt update
-                apt install -y --no-install-recommends libpq-dev libmariadb-dev
+                apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1 libaio-dev
                 rm -rf /var/lib/apt/lists/*
                 gem install rails --no-document
-                rails new ${APP_NAME} --database=${DB_ADAPTER} --skip-git --skip-bundle
+                rails new ${APP_NAME} --skip-git --skip-bundle
                 cd ${APP_NAME}
+                bundle add activerecord-oracle_enhanced-adapter
+                cat > config/database.yml <<'DBCONFIG'
+default: &default
+  adapter: oracle_enhanced
+  database: //oracle-free.oracle-free.svc.cluster.local:1521/FREEPDB1
+  username: dbuser
+  password: dbpassword
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+DBCONFIG
                 bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
                 bundle install
                 bundle exec rails generate scaffold Post title:string body:text
@@ -73,7 +89,7 @@ spec:
           args:
             - |
               apt update
-              apt install -y --no-install-recommends libpq-dev libmariadb-dev
+              apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1 libaio-dev
               rm -rf /var/lib/apt/lists/*
               gem install rails --no-document >/dev/null 2>&1 || true
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
