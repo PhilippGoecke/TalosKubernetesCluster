@@ -13,7 +13,7 @@ PORT="${PORT:-3000}"
 #DB_ADAPTER="postgresql"
 #DATABASE_URL="postgresql://myuser:mypassword@postgresdb.postgresql.svc.cluster.local:5432/mydb"
 DB_ADAPTER="oracle_enhanced"
-DATABASE_URL="oracle_enhanced://dbuser:dbpassword@oracle-db.oracle.svc.cluster.local:1521/FREEPDB1"
+DATABASE_URL="oracle://dbuser:dbpassword@oracle-db.oracle.svc.cluster.local:1521/FREEPDB1"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
 
