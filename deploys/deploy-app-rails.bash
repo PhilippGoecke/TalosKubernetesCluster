@@ -14,8 +14,10 @@ PORT="${PORT:-3000}"
 #DATABASE_URL="postgresql://myuser:mypassword@postgresdb.postgresql.svc.cluster.local:5432/mydb"
 #DB_ADAPTER="oracle_enhanced"
 #DATABASE_URL="oracle://dbuser:dbpassword@oracle-db.oracle.svc.cluster.local:1521/FREEPDB1"
-DB_ADAPTER="mongodb"
-DATABASE_URL="mongodb://appuser:changeme-app@mongodb.mongodb.svc.cluster.local:27017/appdb"
+#DB_ADAPTER="mongodb"
+#DATABASE_URL="mongodb://appuser:changeme-app@mongodb.mongodb.svc.cluster.local:27017/appdb"
+DB_ADAPTER="${DB_ADAPTER:-sqlite}"
+DATABASE_URL="${DATABASE_URL:-sqlite3:/workspace/${APP_NAME}/storage/development.sqlite3}"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
 
@@ -74,6 +76,8 @@ spec:
                 rails new ${APP_NAME} --database=postgresql --skip-git --skip-bundle
               elif [ "${DB_ADAPTER}" = "mysql" ]; then
                 rails new ${APP_NAME} --database=mysql --skip-git --skip-bundle
+              elif [ "${DB_ADAPTER}" = "sqlite" ]; then
+                rails new ${APP_NAME} --database=sqlite3 --skip-git --skip-bundle
               fi
               cd ${APP_NAME}
               if [ "${DB_ADAPTER}" = "oracle_enhanced" ]; then
