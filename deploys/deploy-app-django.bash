@@ -4,9 +4,9 @@
 # the main container then serves it.
 set -euo pipefail
 
-NAMESPACE="${NAMESPACE:-django-hello}"
+NAMESPACE="${NAMESPACE:-django}"
 APP_NAME="${APP_NAME:-django-hello}"
-IMAGE="${IMAGE:-python:3.12-slim}"
+IMAGE="${IMAGE:-python:3.15-slim}"
 PORT=8000
 
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
