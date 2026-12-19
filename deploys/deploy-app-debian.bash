@@ -30,12 +30,24 @@ spec:
       labels:
         app: ${NAME}
     spec:
+      initContainers:
+        - name: apt-update
+          image: ${IMAGE}
+          command: ["/bin/sh", "-c"]
+          args: ["apt update && apt -y upgrade"]
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: apt-lists
+              mountPath: /var/lib/apt/lists
       containers:
         - name: debian
           image: ${IMAGE}
           command: ["/bin/sh", "-c"]
           args: ["trap : TERM INT; sleep infinity & wait"]
           imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: apt-lists
+              mountPath: /var/lib/apt/lists
           resources:
             requests:
               cpu: 50m
