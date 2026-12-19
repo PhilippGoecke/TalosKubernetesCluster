@@ -4,9 +4,14 @@
 set -euo pipefail
 
 NAMESPACE="${NAMESPACE:-phoenix}"
-APP_NAME="${APP_NAME:-phoenix-hello}"
+APP_NAME="${APP_NAME:-phoenix_hello}"
 IMAGE="${IMAGE:-docker.io/elixir:1.20}"
 PORT="${PORT:-4000}"
+
+if [[ ! "$APP_NAME" =~ ^[a-z][a-z0-9_]*$ ]]; then
+  echo "APP_NAME must start with a letter and contain only lowercase letters, numbers, and underscores." >&2
+  exit 1
+fi
 
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 
