@@ -105,7 +105,7 @@ spec:
               value: /workspace/instantclient
             - name: LD_LIBRARY_PATH
               value: /workspace/instantclient
-            - name: NLS_LANG:
+            - name: NLS_LANG
               value: .AL32UTF8
           volumeMounts:
             - name: app-volume
