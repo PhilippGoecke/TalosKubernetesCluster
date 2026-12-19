@@ -101,7 +101,6 @@ spec:
                 - /bin/bash
                 - -c
                 - |
-                  set -o pipefail
                   echo "WHENEVER SQLERROR EXIT 1;
                   SET HEADING OFF FEEDBACK OFF PAGESIZE 0;
                   SELECT 1 FROM DUAL;" | sqlplus -s -L "PDBADMIN/${DB_PASSWORD}@localhost:1521/FREEPDB1" | grep -q "^1$"
