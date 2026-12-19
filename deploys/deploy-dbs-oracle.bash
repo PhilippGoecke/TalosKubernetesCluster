@@ -24,7 +24,8 @@ metadata:
   namespace: ${NAMESPACE}
 type: Opaque
 stringData:
-  ORACLE_PWD: "${DB_PASSWORD}"
+  ORACLE_PWD: "${DB_PASSWORD}" # SYS password
+  ORACLE_PASSWORD: "${DB_PASSWORD}" # PDBADMIN password
   APP_USER: "${APP_USER}"
   APP_PASSWORD: "${APP_PASSWORD}"
 ---
