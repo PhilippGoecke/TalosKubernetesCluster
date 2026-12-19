@@ -78,10 +78,11 @@ spec:
           command: ["/bin/sh", "-ec"]
           args:
             - |
-              apt-get update && apt-get install -y build-essential git
+              apt update && apt install -y build-essential git
               mix local.hex --force
               mix local.rebar --force
 
+              rm -rf hello_ash
               mix new hello_ash --sup
               cd hello_ash
 
