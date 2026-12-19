@@ -50,6 +50,7 @@ data:
       GRANT ALTER SESSION TO ${APP_USER};
       GRANT CREATE SYNONYM TO ${APP_USER};
       GRANT QUERY REWRITE TO ${APP_USER};
+      ALTER SYSTEM REGISTER;
       SELECT USERNAME, LOCK_DATE, EXPIRY_DATE, CREATED FROM DBA_USERS WHERE ORACLE_MAINTAINED = 'N' ORDER BY 1;
       EXIT;
     EOSQL
@@ -166,6 +167,7 @@ metadata:
   namespace: ${NAMESPACE}
 spec:
   type: NodePort
+  externalTrafficPolicy: Cluster
   ports:
     - port: 1521
       targetPort: 1521
@@ -191,4 +193,9 @@ echo ""
 echo "To connect locally via port-forwarding:"
 echo " kubectl port-forward svc/${APP_NAME} 1521:1521 -n ${NAMESPACE}"
 echo " sqlplus ${APP_USER}/${APP_PASSWORD}@localhost:1521/FREEPDB1"
-echo "NodePort service: ${APP_NAME}-nodeport (retrieve assigned port with kubectl get svc ${APP_NAME}-nodeport -n ${NAMESPACE})"
+echo "NodePort service: ${APP_NAME}-nodeport (port 31521)"
+NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="ExternalIP")].address}' 2>/dev/null)
+if [[ -z "${NODE_IP}" ]]; then
+  NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}' 2>/dev/null)
+fi
+echo "Remote SQL*Plus example: sqlplus ${APP_USER}/${APP_PASSWORD}@${NODE_IP:-<node-ip>}:31521/FREEPDB1"
