@@ -82,7 +82,7 @@ spec:
           image: ${IMAGE}
           command: [/bin/sh, -ec]
           args:
-            - 'if [ ! -s /etc/opencloud/opencloud.yaml ]; then opencloud init --insecure; fi'
+            - 'if [ ! -s /etc/opencloud/opencloud.yaml ]; then opencloud init --insecure=true; fi'
           env:
             - name: IDM_ADMIN_PASSWORD
               valueFrom:
