@@ -100,7 +100,7 @@ spec:
               command:
                 - /bin/bash
                 - -c
-                - "echo 'WHENEVER SQLERROR EXIT 1; SET HEADING OFF FEEDBACK OFF PAGESIZE 0; ALTER SESSION SET CONTAINER=FREEPDB1; SELECT 1 FROM DUAL;' | sqlplus -s / as sysdba"
+                - "echo 'WHENEVER SQLERROR EXIT 1; SET HEADING OFF FEEDBACK OFF PAGESIZE 0; ALTER SESSION SET CONTAINER=FREEPDB1; SELECT 1 FROM DUAL;' | sqlplus -s ${APP_USER}/${APP_PASSWORD}@localhost:1521/FREEPDB1"
             initialDelaySeconds: 60
             periodSeconds: 15
             timeoutSeconds: 10
