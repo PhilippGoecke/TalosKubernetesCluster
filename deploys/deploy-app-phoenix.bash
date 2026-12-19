@@ -1,104 +1,94 @@
 #!/usr/bin/env bash
-# Create a new Phoenix hello world app, containerize it, and deploy to Kubernetes.
+# Deploys a new Phoenix "hello world" app to Kubernetes.
+# An init container generates the app; the main container runs it.
 set -euo pipefail
 
-APP_NAME="${APP_NAME:-hello_phoenix}"
-IMAGE="${IMAGE:-docker.io/elixir:latest}"
 NAMESPACE="${NAMESPACE:-phoenix}"
-PORT=4000
+APP_NAME="${APP_NAME:-phoenix-hello}"
+IMAGE="${IMAGE:-docker.io/elixir:1.16}"
+PORT="${PORT:-4000}"
 
-for cmd in mix docker kubectl; do
-  command -v "$cmd" >/dev/null || { echo "Missing: $cmd" >&2; exit 1; }
-done
-
-# 1. Generate the Phoenix app (no ecto/db for simplicity)
-if [ ! -d "$APP_NAME" ]; then
-  mix local.hex --force
-  mix archive.install hex phx_new --force
-  mix phx.new "$APP_NAME" --no-ecto --install
-fi
-cd "$APP_NAME"
-
-# 2. Generate Dockerfile via Phoenix release generator
-mix phx.gen.release --docker
-
-# 3. Build image
-SECRET_KEY_BASE="${SECRET_KEY_BASE:-$(mix phx.gen.secret)}"
-docker build -t "$IMAGE" .
-
-# 4. Make image available to the cluster
-if command -v minikube >/dev/null && minikube status >/dev/null 2>&1; then
-  minikube image load "$IMAGE"
-elif command -v kind >/dev/null && kind get clusters 2>/dev/null | grep -q .; then
-  kind load docker-image "$IMAGE"
-elif [ -n "${REGISTRY:-}" ]; then
-  docker tag "$IMAGE" "$REGISTRY/$IMAGE"
-  docker push "$REGISTRY/$IMAGE"
-  IMAGE="$REGISTRY/$IMAGE"
-fi
-
-# 5. Deploy
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
-
-kubectl -n "$NAMESPACE" create secret generic "${APP_DASH}-secret" \
-  --from-literal=SECRET_KEY_BASE="$SECRET_KEY_BASE" \
-  --dry-run=client -o yaml | kubectl apply -f -
 
 cat <<EOF | kubectl apply -n "$NAMESPACE" -f -
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: ${APP_DASH}
+  name: ${APP_NAME}
+  labels:
+    app: ${APP_NAME}
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: ${APP_DASH}
+      app: ${APP_NAME}
   template:
     metadata:
       labels:
-        app: ${APP_DASH}
+        app: ${APP_NAME}
     spec:
-      containers:
-        - name: ${APP_DASH}
+      initContainers:
+        - name: phoenix-generator
           image: ${IMAGE}
-          imagePullPolicy: IfNotPresent
+          workingDir: /workspace
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              mix local.hex --force
+              mix local.rebar --force
+              mix archive.install hex phx_new --force
+              mix phx.new ${APP_NAME} --no-ecto --no-mailer --install
+              cd ${APP_NAME}
+              sed -i 's/ip: {127, 0, 0, 1}/ip: {0, 0, 0, 0}/' config/dev.exs
+              mix deps.get
+              mix compile
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+      containers:
+        - name: phoenix
+          image: ${IMAGE}
+          workingDir: /workspace/${APP_NAME}
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              mix local.hex --force
+              mix local.rebar --force
+              exec mix phx.server
+          env:
+            - name: MIX_ENV
+              value: dev
           ports:
             - containerPort: ${PORT}
-          env:
-            - name: PHX_SERVER
-              value: "true"
-            - name: PHX_HOST
-              value: "localhost"
-            - name: PORT
-              value: "${PORT}"
-            - name: SECRET_KEY_BASE
-              valueFrom:
-                secretKeyRef:
-                  name: ${APP_DASH}-secret
-                  key: SECRET_KEY_BASE
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
           readinessProbe:
             httpGet:
               path: /
               port: ${PORT}
-            initialDelaySeconds: 5
+            initialDelaySeconds: 20
             periodSeconds: 10
+      volumes:
+        - name: workspace
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: ${APP_DASH}
+  name: ${APP_NAME}
 spec:
-  type: ClusterIP
   selector:
-    app: ${APP_DASH}
+    app: ${APP_NAME}
   ports:
     - port: 80
       targetPort: ${PORT}
 EOF
 
-kubectl -n "$NAMESPACE" rollout status deployment/"$APP_DASH" --timeout=180s
+echo "Waiting for rollout..."
+kubectl rollout status deployment/"$APP_NAME" -n "$NAMESPACE" --timeout=600s
 
-echo "Deployed. Access it with:"
-echo "  kubectl -n $NAMESPACE port-forward svc/$APP_DASH 8080:80"
-echo "  then open http://localhost:8080"
+echo "Deployed. Access with:"
+echo "kubectl port-forward -n $NAMESPACE svc/$APP_NAME 8080:80"
+echo "Then open http://localhost:8080"
