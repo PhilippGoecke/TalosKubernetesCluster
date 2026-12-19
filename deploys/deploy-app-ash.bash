@@ -6,7 +6,7 @@ set -Eeuo pipefail
 
 NAMESPACE="${NAMESPACE:-hello-ash}"
 APP_NAME="${APP_NAME:-hello-ash}"
-IMAGE="${ELIXIR_IMAGE:-hexpm/elixir:1.15.8-erlang-26.0.2-debian-trixie-20261218-slim}"
+IMAGE="${ELIXIR_IMAGE:-hexpm/elixir:1.18.6-erlang-26.0.2-debian-trixie-20261218-slim}"
 
 command -v kubectl >/dev/null 2>&1 || {
   echo "kubectl is required" >&2
