@@ -13,7 +13,7 @@ PORT="${PORT:-3000}"
 #DB_ADAPTER="postgresql"
 #DATABASE_URL="postgresql://myuser:mypassword@postgresdb.postgresql.svc.cluster.local:5432/mydb"
 #DB_ADAPTER="oracle_enhanced"
-#DATABASE_URL="oracle://dbuser:dbpassword@oracle-db.oracle.svc.cluster.local:1521/FREEPDB1"
+#DATABASE_URL="oracle://PDBADMIN:OracleFree123@oracle-db.oracle.svc.cluster.local:1521/FREEPDB1"
 #DB_ADAPTER="mongodb"
 #DATABASE_URL="mongodb://appuser:changeme-app@mongodb.mongodb.svc.cluster.local:27017/appdb"
 DB_ADAPTER="${DB_ADAPTER:-sqlite}"
@@ -83,7 +83,7 @@ spec:
               if [ "${DB_ADAPTER}" = "oracle_enhanced" ]; then
                 bundle add activerecord-oracle_enhanced-adapter
                 bundle config set --local build.ruby-oci8 "--with-instant-client=/workspace/instantclient --with-instant-client-include=/workspace/instantclient/sdk/include --with-instant-client-lib=/workspace/instantclient"
-              elif [ "${DB_ADAPTER}" = "mongodb" ]; then  
+              elif [ "${DB_ADAPTER}" = "mongodb" ]; then
                 bundle add mongoid
                 bundle exec rails generate mongoid:config
                 sed -i -e 's/myrailsapp_test/appdb/g' -e 's/localhost/mongodb.mongodb.svc.cluster.local/g' config/mongoid.yml
@@ -105,6 +105,8 @@ spec:
               value: /workspace/instantclient
             - name: LD_LIBRARY_PATH
               value: /workspace/instantclient
+            - name: NLS_LANG:
+              value: .AL32UTF8
           volumeMounts:
             - name: app-volume
               mountPath: /workspace
