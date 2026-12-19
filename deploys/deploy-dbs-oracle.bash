@@ -100,11 +100,14 @@ spec:
               command:
                 - /bin/bash
                 - -c
-                - "echo 'SELECT 1 FROM DUAL;' | sqlplus -s ${APP_USER}/${APP_PASSWORD}@localhost:1521/FREEPDB1 | grep -q 1"
-            initialDelaySeconds: 60
-            periodSeconds: 15
-            timeoutSeconds: 10
-            failureThreshold: 20
+                - |
+                  set -o pipefail
+                  echo "WHENEVER SQLERROR EXIT 1;
+                  SET HEADING OFF FEEDBACK OFF PAGESIZE 0;
+                  SELECT 1 FROM DUAL;" | sqlplus -s -L "${APP_USER}/${APP_PASSWORD}@localhost:1521/FREEPDB1" | grep -q "^1$"
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
       volumes:
         - name: oradata
           emptyDir: {}
