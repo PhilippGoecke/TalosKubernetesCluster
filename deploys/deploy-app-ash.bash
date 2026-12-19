@@ -6,7 +6,7 @@ set -Eeuo pipefail
 
 NAMESPACE="${NAMESPACE:-hello-ash}"
 APP_NAME="${APP_NAME:-hello-ash}"
-IMAGE="${ELIXIR_IMAGE:-hexpm/elixir:1.18.4-erlang-27.3.4.1-alpine-3.21.3}"
+IMAGE="${ELIXIR_IMAGE:-hexpm/elixir:1.15.8-erlang-26.0.2-debian-trixie-20261218-slim}"
 
 command -v kubectl >/dev/null 2>&1 || {
   echo "kubectl is required" >&2
@@ -78,7 +78,7 @@ spec:
           command: ["/bin/sh", "-ec"]
           args:
             - |
-              apk add --no-cache build-base git
+              apt-get update && apt-get install -y build-essential git
               mix local.hex --force
               mix local.rebar --force
 
