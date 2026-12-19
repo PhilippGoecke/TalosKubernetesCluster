@@ -5,7 +5,7 @@ set -euo pipefail
 
 NAMESPACE="${NAMESPACE:-phoenix}"
 APP_NAME="${APP_NAME:-phoenix-hello}"
-IMAGE="${IMAGE:-docker.io/elixir:1.16}"
+IMAGE="${IMAGE:-docker.io/elixir:1.20}"
 PORT="${PORT:-4000}"
 
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
