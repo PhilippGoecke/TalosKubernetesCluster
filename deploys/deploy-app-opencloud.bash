@@ -11,7 +11,7 @@ set -euo pipefail
 
 NAMESPACE="${NAMESPACE:-opencloud}"
 IMAGE="${IMAGE:-opencloudeu/opencloud:latest}"
-OPENCLOUD_URL="${OPENCLOUD_URL:-http://localhost:9200}"
+OPENCLOUD_URL="${OPENCLOUD_URL:-https://localhost:9200}"
 STORAGE_SIZE="${STORAGE_SIZE:-10Gi}"
 INGRESS_HOST="${INGRESS_HOST:-}"
 INGRESS_CLASS="${INGRESS_CLASS:-nginx}"
