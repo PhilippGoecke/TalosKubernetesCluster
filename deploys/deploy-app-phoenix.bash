@@ -89,6 +89,19 @@ spec:
   ports:
     - port: 80
       targetPort: ${PORT}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${APP_NAME}-nodeport
+spec:
+  type: NodePort
+  selector:
+    app: ${APP_NAME}
+  ports:
+    - port: 80
+      targetPort: ${PORT}
+      nodePort: 30400
 EOF
 
 echo "Waiting for rollout..."
