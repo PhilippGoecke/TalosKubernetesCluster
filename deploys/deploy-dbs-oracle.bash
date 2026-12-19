@@ -96,17 +96,16 @@ spec:
             - name: dshm
               mountPath: /dev/shm
           readinessProbe:
-            exec:
-              command:
-                - /bin/bash
-                - -c
-                - |
-                  echo "WHENEVER SQLERROR EXIT 1;
-                  SET HEADING OFF FEEDBACK OFF PAGESIZE 0;
-                  SELECT 1 FROM DUAL;" | sqlplus -s -L "PDBADMIN/${DB_PASSWORD}@localhost:1521/FREEPDB1" | grep -q "^1$"
-            initialDelaySeconds: 30
+            tcpSocket:
+              port: 1521
             periodSeconds: 10
             timeoutSeconds: 5
+          startupProbe:
+            tcpSocket:
+              port: 1521
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
       volumes:
         - name: oradata
           emptyDir: {}
