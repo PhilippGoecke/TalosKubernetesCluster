@@ -100,7 +100,7 @@ spec:
               command:
                 - /bin/bash
                 - -c
-                - "echo 'WHENEVER SQLERROR EXIT 1; SET HEADING OFF FEEDBACK OFF PAGESIZE 0; SELECT 1 FROM DUAL;' | sqlplus -s ${APP_USER}/${APP_PASSWORD}@localhost:1521/FREEPDB1"
+                - "echo 'WHENEVER SQLERROR EXIT 1; SET HEADING OFF FEEDBACK OFF PAGESIZE 0; ALTER SESSION SET CONTAINER=FREEPDB1; SELECT 1 FROM DUAL;' | sqlplus -s / as sysdba"
             initialDelaySeconds: 60
             periodSeconds: 15
             timeoutSeconds: 10
@@ -154,6 +154,23 @@ EOF
 
 echo "Waiting for Oracle Database Free pod to become Ready (full image initialization may take 3-5 minutes)..."
 kubectl rollout status deployment/${APP_NAME} -n ${NAMESPACE} --timeout=600s
+
+echo "Granting privileges (fixes ORA-01031 for PDBADMIN / app user)..."
+kubectl exec -i deployment/${APP_NAME} -n ${NAMESPACE} -- sqlplus -s / as sysdba <<SQL
+WHENEVER SQLERROR EXIT 1
+ALTER SESSION SET CONTAINER=FREEPDB1;
+DECLARE n NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO n FROM dba_users WHERE username = UPPER('${APP_USER}');
+  IF n = 0 THEN
+    EXECUTE IMMEDIATE 'CREATE USER ${APP_USER} IDENTIFIED BY "${APP_PASSWORD}"';
+  END IF;
+END;
+/
+GRANT CREATE SESSION, CONNECT, RESOURCE, UNLIMITED TABLESPACE TO ${APP_USER};
+GRANT CREATE SESSION, CONNECT, RESOURCE, UNLIMITED TABLESPACE TO PDBADMIN;
+EXIT
+SQL
 
 echo ""
 echo "✅ Oracle Database Free is up and running!"
