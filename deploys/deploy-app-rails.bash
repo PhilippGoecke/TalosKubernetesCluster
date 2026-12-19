@@ -56,8 +56,8 @@ spec:
               ln -s /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/libaio.so.1
               rm -rf /var/lib/apt/lists/*
               mkdir -p /workspace/instantclient /tmp/oracle-client
-              curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-basiclite-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-basic.zip
-              curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2390000/instantclient-sdk-linux.x64-23.9.0.25.07.zip -o /tmp/instantclient-sdk.zip
+              curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2326400/instantclient-basic-linux.x64-23.26.4.0.0.zip -o /tmp/instantclient-basic.zip
+              curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2326400/instantclient-sdk-linux.x64-23.26.4.0.0.zip -o /tmp/instantclient-sdk.zip
               unzip -q /tmp/instantclient-basic.zip -d /tmp/oracle-client
               unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
               cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
