@@ -27,34 +27,7 @@ stringData:
   ORACLE_PWD: "${DB_PASSWORD}" # SYS password
   ORACLE_PASSWORD: "${DB_PASSWORD}" # PDBADMIN password
   APP_USER: "${APP_USER}"
-  APP_PASSWORD: "${APP_PASSWORD}"
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: ${APP_NAME}-init-scripts
-  namespace: ${NAMESPACE}
-data:
-  01_create_user.sh: |
-    #!/bin/bash
-    set -e
-    sqlplus -s / as sysdba <<EOSQL
-      SET ECHO ON TERMOUT ON;
-      ALTER SESSION SET CONTAINER = FREEPDB1;
-      CREATE USER ${APP_USER} PROFILE DEFAULT IDENTIFIED BY "${APP_PASSWORD}" DEFAULT TABLESPACE USERS TEMPORARY TABLESPACE TEMP ACCOUNT UNLOCK;
-      ALTER USER ${APP_USER} QUOTA UNLIMITED ON USERS;
-      GRANT CREATE SESSION TO ${APP_USER};
-      GRANT CREATE SEQUENCE TO ${APP_USER};
-      GRANT CREATE TABLE TO ${APP_USER};
-      GRANT CREATE VIEW TO ${APP_USER};
-      GRANT UNLIMITED TABLESPACE TO ${APP_USER};
-      GRANT ALTER SESSION TO ${APP_USER};
-      GRANT CREATE SYNONYM TO ${APP_USER};
-      GRANT QUERY REWRITE TO ${APP_USER};
-      ALTER SYSTEM REGISTER;
-      SELECT USERNAME, LOCK_DATE, EXPIRY_DATE, CREATED FROM DBA_USERS WHERE ORACLE_MAINTAINED = 'N' ORDER BY 1;
-      EXIT;
-    EOSQL
+  APP_USER_PASSWORD: "${APP_PASSWORD}"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -105,11 +78,11 @@ spec:
                 secretKeyRef:
                   name: ${APP_NAME}-secret
                   key: APP_USER
-            - name: APP_PASSWORD
+            - name: APP_USER_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: ${APP_NAME}-secret
-                  key: APP_PASSWORD
+                  key: APP_USER_PASSWORD
           resources:
             requests:
               memory: "2Gi"
@@ -122,8 +95,6 @@ spec:
               mountPath: /opt/oracle/oradata
             - name: dshm
               mountPath: /dev/shm
-            - name: init-scripts
-              mountPath: /opt/oracle/scripts/setup
           readinessProbe:
             exec:
               command:
@@ -141,10 +112,6 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 1Gi
-        - name: init-scripts
-          configMap:
-            name: ${APP_NAME}-init-scripts
-            defaultMode: 0755
 ---
 apiVersion: v1
 kind: Service
