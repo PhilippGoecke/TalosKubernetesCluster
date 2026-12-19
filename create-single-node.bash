@@ -223,6 +223,9 @@ log "✅ Cilium is ready."
 log "⏳ Waiting for all Kubernetes nodes to become Ready..."
 kubectl wait --for=condition=Ready nodes --all --timeout="${WAIT_TIMEOUT_SECONDS}s"
 log "✅ All Kubernetes nodes are Ready."
+log "🧹 Removing the control-plane NoSchedule taint..."
+kubectl taint nodes -l node-role.kubernetes.io/control-plane node-role.kubernetes.io/control-plane:NoSchedule-
+log "✅ Control-plane nodes allow scheduling."
 log "📁 Creating or updating the namespace and its Pod Security labels..."
 kubectl apply -f - <<EOF
 apiVersion: v1
