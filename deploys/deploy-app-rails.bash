@@ -122,6 +122,11 @@ spec:
           command: ["/bin/bash", "-c"]
           args:
             - |
+              set -e
+              apt update
+              apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev
+              ln -s /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/libaio.so.1
+              rm -rf /var/lib/apt/lists/*
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle exec rails server -b 0.0.0.0 -p ${PORT}
           env:
