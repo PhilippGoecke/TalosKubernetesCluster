@@ -95,6 +95,19 @@ spec:
     - port: 80
       targetPort: ${PORT}
   type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${APP_NAME}-nodeport
+spec:
+  selector:
+    app: ${APP_NAME}
+  ports:
+    - port: 80
+      targetPort: ${PORT}
+      nodePort: 30800
+  type: NodePort
 EOF
 
 echo "Waiting for rollout..."
