@@ -3,8 +3,7 @@
 set -euo pipefail
 
 APP_NAME="${APP_NAME:-hello_phoenix}"
-APP_DASH="${APP_NAME//_/-}"
-IMAGE="${IMAGE:-${APP_DASH}:latest}"
+IMAGE="${IMAGE:-docker.io/elixir:latest}"
 NAMESPACE="${NAMESPACE:-phoenix}"
 PORT=4000
 
