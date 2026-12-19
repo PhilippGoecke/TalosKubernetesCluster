@@ -30,6 +30,9 @@ spec:
       labels:
         app: ${NAME}
     spec:
+      volumes:
+        - name: apt-lists
+          emptyDir: {}
       initContainers:
         - name: apt-update
           image: ${IMAGE}
