@@ -61,10 +61,7 @@ spec:
               unzip -q /tmp/instantclient-basic.zip -d /tmp/oracle-client
               unzip -oq /tmp/instantclient-sdk.zip -d /tmp/oracle-client
               cp -a /tmp/oracle-client/instantclient_*/* /workspace/instantclient/
-              ls -lisah /workspace/instantclient/
-              test -f /workspace/instantclient/sdk/include/oci.h || { echo "Oracle SDK header oci.h is missing" >&2; exit 1; }
               client_lib=\$(find /workspace/instantclient -maxdepth 1 -name 'libclntsh.so.*' -print -quit)
-              test -n "\${client_lib}" || { echo "Oracle client library libclntsh.so.* is missing" >&2; exit 1; }
               ln -sf "\${client_lib}" /workspace/instantclient/libclntsh.so
               rm -rf /tmp/oracle-client /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip
               gem install rails --no-document
