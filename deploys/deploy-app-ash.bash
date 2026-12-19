@@ -35,6 +35,21 @@ spec:
       port: 80
       targetPort: 4000
 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${APP_NAME}-nodeport
+  namespace: ${NAMESPACE}
+spec:
+  type: NodePort
+  selector:
+    app: ${APP_NAME}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 4000
+      nodePort: 30401
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
