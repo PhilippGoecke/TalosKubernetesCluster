@@ -4,7 +4,7 @@
 set -euo pipefail
 
 NAMESPACE="${NAMESPACE:-phoenix}"
-APP_NAME="${APP_NAME:-phoenix_hello}"
+APP_NAME="${APP_NAME:-phoenixhello}"
 IMAGE="${IMAGE:-docker.io/elixir:1.20}"
 PORT="${PORT:-4000}"
 
