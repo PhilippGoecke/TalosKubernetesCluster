@@ -52,6 +52,10 @@ spec:
           args:
             - |
               set -e
+              if [ -f /workspace/.rails-deploy-initialized ]; then
+                chown -R 1000:1000 /workspace
+                exit 0
+              fi
               apt update
               apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev curl unzip
               ln -sfn /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/libaio.so.1
@@ -96,6 +100,7 @@ spec:
               if [ "${DB_ADAPTER}" != "mongodb" ]; then
                 bundle exec rails db:prepare
               fi
+              touch /workspace/.rails-deploy-initialized
               chown -R 1000:1000 /workspace
           env:
             - name: RAILS_ENV
