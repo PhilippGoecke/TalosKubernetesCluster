@@ -3,7 +3,7 @@
 # to generate the app into a shared volume; the main container then serves it.
 set -euo pipefail
 
-APP_NAME="${APP_NAME:-myrailsapp}"
+APP_NAME="${APP_NAME:-rails2dbs}"
 NAMESPACE="${NAMESPACE:-rails}"
 RUBY_IMAGE="${RUBY_IMAGE:-ruby:4.0.10}"
 REPLICAS="${REPLICAS:-1}"
