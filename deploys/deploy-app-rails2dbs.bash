@@ -100,58 +100,57 @@ spec:
 
               # Configure one application database and one secondary database.
               cat > config/database.yml <<'YAML'
-default: &default
-  pool: 5
+              default: &default
+                pool: 5
 
-development:
-  primary:
-    <<: *default
-    url: <%= ENV.fetch("DATABASE_URL") %>
-  secondary:
-    <<: *default
-    url: <%= ENV.fetch("SECOND_DATABASE_URL") %>
-    migrations_paths: db/secondary_migrate
+              development:
+                primary:
+                  <<: *default
+                  url: "<%= ENV.fetch("DATABASE_URL") %>"
+                secondary:
+                  <<: *default
+                  url: "<%= ENV.fetch("SECOND_DATABASE_URL") %>"
+                  migrations_paths: db/secondary_migrate
 
-test:
-  primary:
-    <<: *default
-    url: <%= ENV.fetch("DATABASE_URL") %>
-  secondary:
-    <<: *default
-    url: <%= ENV.fetch("SECOND_DATABASE_URL") %>
-    migrations_paths: db/secondary_migrate
+              test:
+                primary:
+                  <<: *default
+                  url: "<%= ENV.fetch("DATABASE_URL") %>"
+                secondary:
+                  <<: *default
+                  url: "<%= ENV.fetch("SECOND_DATABASE_URL") %>"
+                  migrations_paths: db/secondary_migrate
 
-production:
-  primary:
-    <<: *default
-    url: <%= ENV.fetch("DATABASE_URL") %>
-  secondary:
-    <<: *default
-    url: <%= ENV.fetch("SECOND_DATABASE_URL") %>
-    migrations_paths: db/secondary_migrate
-YAML
+              production:
+                primary:
+                  <<: *default
+                  url: "<%= ENV.fetch("DATABASE_URL") %>"
+                secondary:
+                  <<: *default
+                  url: "<%= ENV.fetch("SECOND_DATABASE_URL") %>"
+                  migrations_paths: db/secondary_migrate
+              YAML
 
               cat > app/models/secondary_record.rb <<'RUBY'
-class SecondaryRecord < ActiveRecord::Base
-  self.abstract_class = true
+              class SecondaryRecord < ActiveRecord::Base
+                self.abstract_class = true
 
-  connects_to database: { writing: :secondary, reading: :secondary }
-end
-RUBY
+                connects_to database: { writing: :secondary, reading: :secondary }
+              end
+              RUBY
 
               mkdir -p db/secondary_migrate
               cat > db/secondary_migrate/20250101000000_create_secondary_posts.rb <<'RUBY'
-class CreateSecondaryPosts < ActiveRecord::Migration[8.0]
-  def change
-    create_table :secondary_posts do |t|
-      t.string :title
-      t.text :body
-      t.timestamps
-    end
-  end
-end
-RUBY
-
+              class CreateSecondaryPosts < ActiveRecord::Migration[8.0]
+                def change
+                  create_table :secondary_posts do |t|
+                    t.string :title
+                    t.text :body
+                    t.timestamps
+                  end
+                end
+              end
+              RUBY
               bundle exec rails generate scaffold Post title:string body:text --skip-collision-check --force
               if [ "${DB_ADAPTER}" != "mongodb" ]; then
                 bundle exec rails db:prepare
