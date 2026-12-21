@@ -228,7 +228,7 @@ spec:
   ports:
     - port: 80
       targetPort: ${PORT}
-      nodePort: 30000
+      nodePort: 30002
   type: NodePort
 EOF
 
