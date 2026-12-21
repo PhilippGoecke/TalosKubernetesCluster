@@ -47,13 +47,6 @@ spec:
         - name: rails-new
           image: ${RUBY_IMAGE}
           imagePullPolicy: IfNotPresent
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            seccompProfile:
-              type: RuntimeDefault
           workingDir: /workspace
           command: ["/bin/bash", "-c"]
           args:
@@ -122,10 +115,15 @@ spec:
         - name: rails
           image: ${RUBY_IMAGE}
           securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
             runAsNonRoot: true
             runAsUser: 1000
             runAsGroup: 1000
-            allowPrivilegeEscalation: false
           workingDir: /workspace/${APP_NAME}
           command: ["/bin/bash", "-c"]
           args:
