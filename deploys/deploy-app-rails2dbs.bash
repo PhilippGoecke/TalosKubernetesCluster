@@ -23,8 +23,21 @@ DATABASE_URL="${DATABASE_URL:-sqlite3:/workspace/${APP_NAME}/storage/development
 SECOND_DATABASE_URL="${SECOND_DATABASE_URL:-sqlite3:/workspace/${APP_NAME}/storage/secondary_development.sqlite3}"
 
 command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required" >&2; exit 1; }
+command -v openssl >/dev/null 2>&1 || { echo "openssl is required to generate a self-signed TLS certificate" >&2; exit 1; }
 
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+
+# Create a self-signed certificate with the ingress hostname in its SAN.
+tls_dir="$(mktemp -d)"
+trap 'rm -rf "$tls_dir"' EXIT
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout "$tls_dir/tls.key" \
+  -out "$tls_dir/tls.crt" \
+  -subj "/CN=${TLS_HOST}" \
+  -addext "subjectAltName=DNS:${TLS_HOST}"
+kubectl create secret tls "$TLS_SECRET_NAME" -n "$NAMESPACE" \
+  --cert="$tls_dir/tls.crt" --key="$tls_dir/tls.key" \
+  --dry-run=client -o yaml | kubectl apply -f -
 
 cat <<EOF | kubectl apply -n "$NAMESPACE" -f -
 apiVersion: apps/v1
@@ -232,36 +245,35 @@ spec:
       targetPort: ${PORT}
       nodePort: 30002
   type: NodePort
-  ---
-  apiVersion: networking.k8s.io/v1
-  kind: Ingress
-  metadata:
-    name: ${APP_NAME}
-    labels:
-      app: ${APP_NAME}
-  spec:
-    tls:
-      - hosts:
-          - ${TLS_HOST}
-        secretName: ${TLS_SECRET_NAME}
-    rules:
-      - host: ${TLS_HOST}
-        http:
-          paths:
-            - path: /
-              pathType: Prefix
-              backend:
-                service:
-                  name: ${APP_NAME}
-                  port:
-                    number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ${APP_NAME}
+  labels:
+    app: ${APP_NAME}
+spec:
+  tls:
+    - hosts:
+        - ${TLS_HOST}
+      secretName: ${TLS_SECRET_NAME}
+  rules:
+    - host: ${TLS_HOST}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ${APP_NAME}
+                port:
+                  number: 80
 EOF
 
 echo "Waiting for rollout..."
 kubectl rollout status deployment/"$APP_NAME" -n "$NAMESPACE" --timeout=600s
 
 echo "Deployed. Access with:"
-echo "  Create the TLS secret first (if it does not exist): kubectl create secret tls $TLS_SECRET_NAME -n $NAMESPACE --cert=cert.pem --key=key.pem"
-echo "  HTTPS ingress: https://$TLS_HOST (configure DNS and an Ingress controller)"
+echo "  HTTPS ingress: https://$TLS_HOST (self-signed certificate; configure DNS and an Ingress controller)"
 echo "  kubectl port-forward -n $NAMESPACE svc/$APP_NAME 8080:80"
 echo "  NodePort access: <NodeIP>:30002"
