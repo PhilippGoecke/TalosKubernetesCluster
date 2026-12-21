@@ -54,6 +54,8 @@ spec:
               apt update
               apt install -y --no-install-recommends libpq-dev libmariadb-dev libaio1t64 libaio-dev curl unzip
               ln -s /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/libaio.so.1
+              mkdir -p /workspace/apt-libs
+              cp -a /usr/lib/x86_64-linux-gnu/* /workspace/apt-libs/
               rm -rf /var/lib/apt/lists/*
               mkdir -p /workspace/instantclient /tmp/oracle-client
               curl -fsSL https://download.oracle.com/otn_software/linux/instantclient/2326400/instantclient-basic-linux.x64-23.26.4.0.0.zip -o /tmp/instantclient-basic.zip
@@ -119,7 +121,6 @@ spec:
           command: ["/bin/bash", "-c"]
           args:
             - |
-              ln -s /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/libaio.so.1
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle exec rails server -b 0.0.0.0 -p ${PORT}
           env:
@@ -132,7 +133,7 @@ spec:
             - name: ORACLE_HOME
               value: /workspace/instantclient
             - name: LD_LIBRARY_PATH
-              value: /workspace/instantclient
+              value: /workspace/instantclient:/workspace/apt-libs
           ports:
             - containerPort: ${PORT}
           readinessProbe:
