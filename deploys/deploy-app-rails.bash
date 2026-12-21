@@ -46,6 +46,14 @@ spec:
       initContainers:
         - name: rails-new
           image: ${RUBY_IMAGE}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
           workingDir: /workspace
           command: ["/bin/bash", "-c"]
           args:
