@@ -8,6 +8,8 @@ NAMESPACE="${NAMESPACE:-rails}"
 RUBY_IMAGE="${RUBY_IMAGE:-ruby:4.0.10}"
 REPLICAS="${REPLICAS:-1}"
 PORT="${PORT:-3000}"
+TLS_HOST="${TLS_HOST:-rails.local}"
+TLS_SECRET_NAME="${TLS_SECRET_NAME:-rails-tls}"
 #DB_ADAPTER="mysql"
 #DATABASE_URL="mysql2://myapp_user:myapp_password@mariadb.mariadb.svc.cluster.local:3306/myapp_db"
 #DB_ADAPTER="postgresql"
@@ -42,7 +44,7 @@ spec:
         app: ${APP_NAME}
     spec:
       volumes:
-        - name: app-volume
+        - name: app-volume-2dbrails
           emptyDir: {}
       initContainers:
         - name: rails-new
@@ -172,7 +174,7 @@ spec:
             - name: NLS_LANG
               value: .AL32UTF8
           volumeMounts:
-            - name: app-volume
+            - name: app-volume-2dbrails
               mountPath: /workspace
       containers:
         - name: rails
@@ -215,7 +217,7 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
           volumeMounts:
-            - name: app-volume
+            - name: app-volume-2dbrails
               mountPath: /workspace
 ---
 apiVersion: v1
@@ -230,11 +232,36 @@ spec:
       targetPort: ${PORT}
       nodePort: 30002
   type: NodePort
+  ---
+  apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    name: ${APP_NAME}
+    labels:
+      app: ${APP_NAME}
+  spec:
+    tls:
+      - hosts:
+          - ${TLS_HOST}
+        secretName: ${TLS_SECRET_NAME}
+    rules:
+      - host: ${TLS_HOST}
+        http:
+          paths:
+            - path: /
+              pathType: Prefix
+              backend:
+                service:
+                  name: ${APP_NAME}
+                  port:
+                    number: 80
 EOF
 
 echo "Waiting for rollout..."
 kubectl rollout status deployment/"$APP_NAME" -n "$NAMESPACE" --timeout=600s
 
 echo "Deployed. Access with:"
+echo "  Create the TLS secret first (if it does not exist): kubectl create secret tls $TLS_SECRET_NAME -n $NAMESPACE --cert=cert.pem --key=key.pem"
+echo "  HTTPS ingress: https://$TLS_HOST (configure DNS and an Ingress controller)"
 echo "  kubectl port-forward -n $NAMESPACE svc/$APP_NAME 8080:80"
-echo "  NodePort access: <NodeIP>:30000"
+echo "  NodePort access: <NodeIP>:30002"
