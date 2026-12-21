@@ -92,7 +92,7 @@ spec:
               fi
               bundle config set --local path /workspace/${APP_NAME}/vendor/bundle
               bundle install
-              bundle exec rails generate scaffold --skip-collision-check --force Post title:string body:text
+              bundle exec rails generate scaffold Post title:string body:text --skip-collision-check --force
               if [ "${DB_ADAPTER}" != "mongodb" ]; then
                 bundle exec rails db:prepare
               fi
