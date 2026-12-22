@@ -65,6 +65,8 @@ ensure_virtual_machine() {
 
   require_command virt-install
   [[ -f "${TALOS_ISO_PATH}" ]] || die "Talos ISO not found: ${TALOS_ISO_PATH}; set TALOS_ISO_PATH to a bootable Talos ISO"
+  [[ -r "${TALOS_ISO_PATH}" ]] || die "Talos ISO is not readable: ${TALOS_ISO_PATH}"
+  TALOS_ISO_PATH="$(cd -- "$(dirname -- "${TALOS_ISO_PATH}")" && pwd)/$(basename -- "${TALOS_ISO_PATH}")"
   if command -v file >/dev/null 2>&1 && ! file -b "${TALOS_ISO_PATH}" | grep -qi 'ISO 9660.*bootable'; then
     die "Talos image is not a bootable ISO: ${TALOS_ISO_PATH}"
   fi
@@ -72,13 +74,14 @@ ensure_virtual_machine() {
   virt-install \
     --connect qemu:///system \
     --name "${CLUSTER_NAME}" \
+    --machine q35 \
     --memory "${VM_MEMORY_MIB}" \
     --vcpus "${VM_VCPUS}" \
-    --disk "size=${VM_DISK_GIB}" \
+    --disk "size=${VM_DISK_GIB},bus=virtio,boot.order=2" \
     --network "network=${LIBVIRT_NETWORK}" \
     --os-variant generic \
-    --cdrom "${TALOS_ISO_PATH}" \
-    --boot menu=on,cdrom,hd \
+    --disk "path=${TALOS_ISO_PATH},device=cdrom,bus=sata,boot.order=1,readonly=on" \
+    --boot uefi,menu=on \
     --graphics vnc,listen=127.0.0.1,port=-1 \
     --noautoconsole
 }
