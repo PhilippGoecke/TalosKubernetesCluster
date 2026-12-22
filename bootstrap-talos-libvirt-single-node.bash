@@ -143,9 +143,9 @@ ensure_virtual_machine() {
     --memory "${VM_MEMORY_MIB}" \
     --vcpus "${VM_VCPUS}" \
     --disk "size=${VM_DISK_GIB},bus=virtio,boot.order=2" \
+    --disk "path=${TALOS_ISO_PATH},device=cdrom,boot.order=1" \
     --network "network=${LIBVIRT_NETWORK}" \
     --os-variant generic \
-    --cdrom "${TALOS_ISO_PATH}" \
     --boot "${boot_option}" \
     --graphics vnc,listen=127.0.0.1,port=-1 \
     --noautoconsole
