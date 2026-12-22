@@ -54,6 +54,26 @@ bootstrap_libvirt() {
   log "Libvirt network is ready: ${LIBVIRT_NETWORK}"
 }
 
+validate_talos_iso() {
+  [[ -f "${TALOS_ISO_PATH}" ]] || die "Talos ISO not found: ${TALOS_ISO_PATH}; set TALOS_ISO_PATH to a bootable Talos ISO"
+  [[ -r "${TALOS_ISO_PATH}" ]] || die "Talos ISO is not readable: ${TALOS_ISO_PATH}"
+  [[ -s "${TALOS_ISO_PATH}" ]] || die "Talos ISO is empty: ${TALOS_ISO_PATH}"
+
+  TALOS_ISO_PATH="$(cd -- "$(dirname -- "${TALOS_ISO_PATH}")" && pwd)/$(basename -- "${TALOS_ISO_PATH}")"
+
+  # ISO 9660 carries a CD001 identifier in sector 16.  Checking the image
+  # itself avoids confusing the user with stale or non-ISO CD-ROM media.
+  if command -v dd >/dev/null 2>&1; then
+    if ! dd if="${TALOS_ISO_PATH}" bs=2048 skip=16 count=1 status=none 2>/dev/null | grep -aq 'CD001'; then
+      die "Talos image is not a readable ISO 9660 CD-ROM image: ${TALOS_ISO_PATH}"
+    fi
+  elif command -v file >/dev/null 2>&1; then
+    if ! file -b "${TALOS_ISO_PATH}" | grep -qi 'ISO 9660'; then
+      die "Talos image is not an ISO 9660 CD-ROM image: ${TALOS_ISO_PATH}"
+    fi
+  fi
+}
+
 ensure_virtual_machine() {
   if virsh --connect qemu:///system dominfo "${CLUSTER_NAME}" >/dev/null 2>&1; then
     if ! virsh --connect qemu:///system domstate "${CLUSTER_NAME}" | grep -qi '^running$'; then
@@ -64,12 +84,7 @@ ensure_virtual_machine() {
   fi
 
   require_command virt-install
-  [[ -f "${TALOS_ISO_PATH}" ]] || die "Talos ISO not found: ${TALOS_ISO_PATH}; set TALOS_ISO_PATH to a bootable Talos ISO"
-  [[ -r "${TALOS_ISO_PATH}" ]] || die "Talos ISO is not readable: ${TALOS_ISO_PATH}"
-  TALOS_ISO_PATH="$(cd -- "$(dirname -- "${TALOS_ISO_PATH}")" && pwd)/$(basename -- "${TALOS_ISO_PATH}")"
-  if command -v file >/dev/null 2>&1 && ! file -b "${TALOS_ISO_PATH}" | grep -qi 'ISO 9660.*bootable'; then
-    die "Talos image is not a bootable ISO: ${TALOS_ISO_PATH}"
-  fi
+  validate_talos_iso
   log "Creating virtual machine ${CLUSTER_NAME} (${VM_VCPUS} vCPUs, ${VM_MEMORY_MIB} MiB RAM, ${VM_DISK_GIB} GiB disk)"
   virt-install \
     --connect qemu:///system \
@@ -80,7 +95,7 @@ ensure_virtual_machine() {
     --disk "size=${VM_DISK_GIB},bus=virtio,boot.order=2" \
     --network "network=${LIBVIRT_NETWORK}" \
     --os-variant generic \
-    --disk "path=${TALOS_ISO_PATH},device=cdrom,bus=sata,boot.order=1,readonly=on" \
+    --cdrom "${TALOS_ISO_PATH}" \
     --boot uefi,menu=on \
     --graphics vnc,listen=127.0.0.1,port=-1 \
     --noautoconsole
