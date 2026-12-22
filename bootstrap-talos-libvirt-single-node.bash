@@ -6,7 +6,7 @@ set -Eeuo pipefail
 
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly CREATE_SCRIPT="${SCRIPT_DIR}/create-single-node.bash"
-readonly DOWNLOAD_TALOS_ISO_SCRIPT="${SCRIPT_DIR}/download-talis-iso.bash"
+readonly DOWNLOAD_TALOS_ISO_SCRIPT="${SCRIPT_DIR}/download-talos-iso.bash"
 readonly LIBVIRT_NETWORK="${LIBVIRT_NETWORK:-default}"
 
 CLUSTER_NAME="${CLUSTER_NAME:-singlenode-virtcluster}"
