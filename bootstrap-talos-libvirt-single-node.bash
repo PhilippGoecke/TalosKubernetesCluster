@@ -18,7 +18,7 @@ LOCAL_PATH_VERSION="${LOCAL_PATH_VERSION:-}"
 VM_MEMORY_MIB="${VM_MEMORY_MIB:-4096}"
 VM_VCPUS="${VM_VCPUS:-2}"
 VM_DISK_GIB="${VM_DISK_GIB:-20}"
-TALOS_ISO_PATH="${TALOS_ISO_PATH:-${SCRIPT_DIR}/talos-${TALOS_VERSION}-amd64.iso}"
+TALOS_ISO_PATH="${TALOS_ISO_PATH:-${SCRIPT_DIR}/talos-${TALOS_VERSION}-amd64-uefi.iso}"
 
 log() {
   printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*" >&2
@@ -65,6 +65,9 @@ ensure_virtual_machine() {
 
   require_command virt-install
   [[ -f "${TALOS_ISO_PATH}" ]] || die "Talos ISO not found: ${TALOS_ISO_PATH}; set TALOS_ISO_PATH to a bootable Talos ISO"
+  if command -v file >/dev/null 2>&1 && ! file -b "${TALOS_ISO_PATH}" | grep -qi 'ISO 9660.*bootable'; then
+    die "Talos image is not a bootable ISO: ${TALOS_ISO_PATH}"
+  fi
   log "Creating virtual machine ${CLUSTER_NAME} (${VM_VCPUS} vCPUs, ${VM_MEMORY_MIB} MiB RAM, ${VM_DISK_GIB} GiB disk)"
   virt-install \
     --connect qemu:///system \
@@ -75,6 +78,7 @@ ensure_virtual_machine() {
     --network "network=${LIBVIRT_NETWORK}" \
     --os-variant generic \
     --cdrom "${TALOS_ISO_PATH}" \
+    --boot menu=on,cdrom,hd \
     --graphics vnc,listen=127.0.0.1,port=-1 \
     --noautoconsole
 }
@@ -95,7 +99,7 @@ main() {
       while IFS= read -r line; do
         log "  ${line}"
       done <<<"${block_devices}"
-      INSTALL_DISK="$(awk '$2 == "disk" && ($3 ~ /^(vd|sd|xvd)[a-z]+$/ || $3 ~ /^nvme[0-9]+n[0-9]+$/ || $3 ~ /^mmcblk[0-9]+$/) { print "/dev/" $3; exit }' <<<"${block_devices}")"
+      INSTALL_DISK="$(awk '$2 == "disk" && ($3 ~ /^(vd|sd|hd|xvd)[a-z]+$/ || $3 ~ /^nvme[0-9]+n[0-9]+$/ || $3 ~ /^mmcblk[0-9]+$/) { print "/dev/" $3; exit }' <<<"${block_devices}")"
       if [[ -n "${INSTALL_DISK}" ]]; then
         log "Automatically selected install disk: ${INSTALL_DISK}"
       else
