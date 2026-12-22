@@ -6,6 +6,7 @@ set -Eeuo pipefail
 
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly CREATE_SCRIPT="${SCRIPT_DIR}/create-single-node.bash"
+readonly DOWNLOAD_TALOS_ISO_SCRIPT="${SCRIPT_DIR}/download-talis-iso.bash"
 readonly LIBVIRT_NETWORK="${LIBVIRT_NETWORK:-default}"
 
 CLUSTER_NAME="${CLUSTER_NAME:-singlenode-virtcluster}"
@@ -84,6 +85,11 @@ ensure_virtual_machine() {
   fi
 
   require_command virt-install
+  if [[ ! -f "${TALOS_ISO_PATH}" ]]; then
+    [[ -f "${DOWNLOAD_TALOS_ISO_SCRIPT}" ]] || die "Talos ISO not found and downloader script is missing: ${DOWNLOAD_TALOS_ISO_SCRIPT}"
+    log "Talos ISO not found; downloading with ${DOWNLOAD_TALOS_ISO_SCRIPT}"
+    bash "${DOWNLOAD_TALOS_ISO_SCRIPT}"
+  fi
   validate_talos_iso
   log "Creating virtual machine ${CLUSTER_NAME} (${VM_VCPUS} vCPUs, ${VM_MEMORY_MIB} MiB RAM, ${VM_DISK_GIB} GiB disk)"
   virt-install \
