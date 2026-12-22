@@ -130,7 +130,8 @@ ensure_virtual_machine() {
   elif [[ "${BOOT_MODE:-auto}" == "uefi" ]]; then
     die "UEFI was requested, but no OVMF/AAVMF firmware was found; install the distro's qemu-efi package or set BOOT_MODE=bios"
   else
-    boot_option="bios,menu=on"
+    # BIOS is virt-install's default; "bios" is not a valid --boot option.
+    boot_option="menu=on"
     log "No UEFI firmware found; using BIOS boot"
   fi
 
