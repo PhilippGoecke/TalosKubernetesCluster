@@ -76,6 +76,8 @@ validate_talos_iso() {
 }
 
 ensure_virtual_machine() {
+  local boot_option="${BOOT_MODE:-auto},menu=on" uefi_loader="${UEFI_LOADER:-}" uefi_vars="${UEFI_VARS:-}" candidate
+
   if virsh --connect qemu:///system dominfo "${CLUSTER_NAME}" >/dev/null 2>&1; then
     if ! virsh --connect qemu:///system domstate "${CLUSTER_NAME}" | grep -qi '^running$'; then
       log "Starting virtual machine: ${CLUSTER_NAME}"
@@ -91,6 +93,47 @@ ensure_virtual_machine() {
     bash "${DOWNLOAD_TALOS_ISO_SCRIPT}"
   fi
   validate_talos_iso
+
+  if [[ -z "${uefi_loader}" ]]; then
+    for candidate in \
+      /usr/share/OVMF/OVMF_CODE_4M.fd \
+      /usr/share/OVMF/OVMF_CODE.fd \
+      /usr/share/edk2/ovmf/OVMF_CODE.fd \
+      /usr/share/edk2/x64/OVMF_CODE.fd \
+      /usr/share/AAVMF/AAVMF_CODE.fd \
+      /usr/share/qemu/OVMF_CODE.fd
+    do
+      if [[ -r "${candidate}" ]]; then
+        uefi_loader="${candidate}"
+        break
+      fi
+    done
+  fi
+
+  if [[ -n "${uefi_loader}" ]]; then
+    if [[ -z "${uefi_vars}" ]]; then
+      for candidate in \
+        "${uefi_loader%CODE*}VARS_4M.fd" \
+        "${uefi_loader%CODE*}VARS.fd" \
+        "${uefi_loader%OVMF_CODE*}OVMF_VARS.fd" \
+        "${uefi_loader%AAVMF_CODE*}AAVMF_VARS.fd"
+      do
+        if [[ -r "${candidate}" ]]; then
+          uefi_vars="${candidate}"
+          break
+        fi
+      done
+    fi
+    boot_option="loader=${uefi_loader},menu=on"
+    [[ -z "${uefi_vars}" ]] || boot_option="${boot_option%,menu=on},nvram.template=${uefi_vars},menu=on"
+    log "Using UEFI firmware: ${uefi_loader}"
+  elif [[ "${BOOT_MODE:-auto}" == "uefi" ]]; then
+    die "UEFI was requested, but no OVMF/AAVMF firmware was found; install the distro's qemu-efi package or set BOOT_MODE=bios"
+  else
+    boot_option="bios,menu=on"
+    log "No UEFI firmware found; using BIOS boot"
+  fi
+
   log "Creating virtual machine ${CLUSTER_NAME} (${VM_VCPUS} vCPUs, ${VM_MEMORY_MIB} MiB RAM, ${VM_DISK_GIB} GiB disk)"
   virt-install \
     --connect qemu:///system \
@@ -102,7 +145,7 @@ ensure_virtual_machine() {
     --network "network=${LIBVIRT_NETWORK}" \
     --os-variant generic \
     --cdrom "${TALOS_ISO_PATH}" \
-    --boot uefi,menu=on \
+    --boot "${boot_option}" \
     --graphics vnc,listen=127.0.0.1,port=-1 \
     --noautoconsole
 }
