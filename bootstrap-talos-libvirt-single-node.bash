@@ -18,7 +18,7 @@ LOCAL_PATH_VERSION="${LOCAL_PATH_VERSION:-}"
 VM_MEMORY_MIB="${VM_MEMORY_MIB:-4096}"
 VM_VCPUS="${VM_VCPUS:-2}"
 VM_DISK_GIB="${VM_DISK_GIB:-20}"
-TALOS_ISO_PATH="${TALOS_ISO_PATH:-${SCRIPT_DIR}/talos-${TALOS_VERSION}-amd64-uefi.iso}"
+TALOS_ISO_PATH="${TALOS_ISO_PATH:-${SCRIPT_DIR}/downloads/talos-${TALOS_VERSION}-amd64-uefi.iso}"
 
 log() {
   printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*" >&2
